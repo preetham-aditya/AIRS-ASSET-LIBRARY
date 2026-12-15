@@ -1,0 +1,52 @@
+# Node.js dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 3D model binaries
+*.glb
+*.gltf
+*.bin
+*.blend
+*.fbx
+*.obj
+assets/raw/
+assets/processed/
+assets/thumbnails/
+
+# Generated reports and metadata
+reports/
+metadata/catalog.generated.json
+
+# Build outputs
+dist/
+build/
+.next/
+coverage/
+
+# Logs
+*.log
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak

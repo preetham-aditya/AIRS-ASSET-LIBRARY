@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "batch_id": "BATCH-001",
+  "curriculum": "NCERT",
+  "grade": 10,
+  "subject": "Science",
+  "chapter": "Control and Coordination",
+  "assets": [
+    {"asset_id":"AIRS-0001","title":"Human Brain","concepts":["Human brain","Forebrain","Midbrain","Hindbrain","Voluntary actions","Involuntary actions"],"reported_source":"Human Reference Atlas / NIH 3D","reported_license":"CC-BY-4.0","source_url":null,"creator":null,"license_url":null,"attribution":null,"license_status":"pending_verification","scientific_review":"pending","status":"downloaded_reported"},
+    {"asset_id":"AIRS-0002","title":"Spinal Cord","concepts":["Central nervous system","Reflex actions","Transmission of nerve impulses"],"reported_source":"Human Reference Atlas / NIH 3D","reported_license":"CC-BY-4.0","source_url":null,"creator":null,"license_url":null,"attribution":null,"license_status":"pending_verification","scientific_review":"pending","status":"downloaded_reported"},
+    {"asset_id":"AIRS-0003","title":"Neuron","concepts":["Nervous tissue","Dendrites","Cell body","Axon","Nerve impulses"],"reported_source":"Sketchfab / AiZity","reported_license":"CC-BY-4.0","source_url":null,"creator":null,"license_url":null,"attribution":null,"license_status":"pending_verification","scientific_review":"pending","status":"downloaded_reported"},
+    {"asset_id":"AIRS-0004","title":"Synapse","concepts":["Chemical transmission","Communication between neurons"],"reported_source":null,"reported_license":null,"source_url":null,"creator":null,"license_url":null,"attribution":null,"license_status":"pending_verification","scientific_review":"pending","status":"downloaded_reported"},
+    {"asset_id":"AIRS-0005","title":"Skeletal Musculature","concepts":["Nervous tissue and muscle interaction","Voluntary movement","Muscular response"],"reported_source":null,"reported_license":null,"source_url":null,"creator":null,"license_url":null,"attribution":null,"license_status":"pending_verification","scientific_review":"pending","status":"downloaded_reported"}
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "schema_version": 1,
+  "batch_id": "BATCH-001",
+  "curriculum": "NCERT",
+  "grade": 10,
+  "subject": "Science",
+  "chapter": "Control and Coordination",
+  "assets": [
+    {
+      "asset_id": "AIRS-0001",
+      "title": "Human Brain",
+      "concepts": [
+        "Human brain",
+        "Forebrain",
+        "Midbrain",
+        "Hindbrain",
+        "Voluntary actions",
+        "Involuntary actions"
+      ],
+      "reported_source": "Human Reference Atlas / NIH 3D",
+      "reported_license": "CC-BY-4.0",
+      "source_url": null,
+      "creator": null,
+      "license_url": null,
+      "attribution": null,
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "status": "draft_pending_approval",
+      "description": "An anatomically segmented human brain model for exploring brain regions and introducing control and coordination. Detailed structures can be selectively examined after their curriculum relevance is reviewed.",
+      "tags": [
+        "brain anatomy",
+        "central nervous system",
+        "forebrain",
+        "midbrain",
+        "hindbrain",
+        "cerebellum",
+        "medulla oblongata",
+        "voluntary action",
+        "involuntary action"
+      ],
+      "educational_limitations": "Anatomical structure only; not a functional neural simulation.",
+      "publishable": false,
+      "thumbnail_path": null,
+      "raw_file": {
+        "path": "assets/raw/AIRS-0001/Human Brain.glb",
+        "bytes": 11977312,
+        "sha256": "2b9ad5b53e40e9f0936da74f7be38d2eed15604e26358c3870a0ea13499b9a35",
+        "mesh_count": 283,
+        "estimated_triangles": 656268,
+        "validation_status": "failed",
+        "validation_errors": 1016
+      },
+      "source_evidence": {
+        "candidate_url": "https://3d.nih.gov/entries/20960",
+        "notes": "Candidate NIH 3D entry 3DPX-020960, Brain, Male, created by HRA. Local file identity and license not verified; document repair and compression in attribution if required.",
+        "verified_at": null,
+        "evidence_path": null
+      },
+      "commercial_use_approved": false,
+      "delivery_candidate": {
+        "variant": "optimized",
+        "path": "assets/processed/AIRS-0001/Human Brain.optimized.glb",
+        "bytes": 4818100,
+        "sha256": null,
+        "technical_validation": {
+          "status": "passed",
+          "errors": 0,
+          "warnings": 0,
+          "limitations": "Compressed buffers not fully inspected by Khronos; Meshopt browser decode demonstrated."
+        },
+        "visual_review": {
+          "status": "pass",
+          "evidence": "browser-qa-report.json"
+        },
+        "baseline_comparison": "pending",
+        "local_browser_metrics": {
+          "load_and_first_render_ms": 138,
+          "approx_fps": 144,
+          "rendered_triangles": 656268,
+          "draw_calls": 283,
+          "viewport": {
+            "width": 392,
+            "height": 450,
+            "pixelRatio": 1.25
+          },
+          "mesh_count": 283,
+          "required_extensions": [
+            "EXT_meshopt_compression",
+            "KHR_mesh_quantization"
+          ],
+          "recorded_at": "2026-12-14T10:56:11.589Z"
+        }
+      },
+      "other_versions": [
+        {
+          "variant": "repaired",
+          "path": "assets/processed/AIRS-0001/Human Brain.repaired.glb",
+          "technical_validation": "passed",
+          "visual_review": "pending_baseline_comparison"
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0002",
+      "title": "Spinal Cord",
+      "concepts": [
+        "Central nervous system",
+        "Reflex actions",
+        "Transmission of nerve impulses"
+      ],
+      "reported_source": null,
+      "reported_license": null,
+      "source_url": null,
+      "creator": null,
+      "license_url": null,
+      "attribution": null,
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "status": "draft_pending_approval",
+      "description": "A model of the spinal cord and associated spinal nerve roots, useful for discussing sensory and motor pathways and the role of the spinal cord in reflex actions.",
+      "tags": [
+        "spinal cord",
+        "central nervous system",
+        "spinal nerves",
+        "sensory root",
+        "motor root",
+        "reflex arc",
+        "nerve impulses"
+      ],
+      "educational_limitations": "Does not by itself show a complete reflex arc or signal propagation.",
+      "publishable": false,
+      "thumbnail_path": null,
+      "raw_file": {
+        "path": "assets/raw/AIRS-0002/Spinal Cord.glb",
+        "bytes": 2061960,
+        "sha256": "ff80c89941b042c0f1d673f11a64a3a2699115d274f8c5b670232754a745f508",
+        "mesh_count": 259,
+        "estimated_triangles": 68648,
+        "validation_status": "passed",
+        "validation_errors": 0
+      },
+      "source_evidence": {
+        "candidate_url": null,
+        "notes": "Sourcing history indicates previous spinal cord was replaced with Spinal Cord with Nerve Roots. Current local asset ID AIRS-0002 retained; reconcile exact replacement source and license, do not inherit old source.",
+        "verified_at": null,
+        "evidence_path": null
+      },
+      "commercial_use_approved": false,
+      "delivery_candidate": {
+        "variant": "raw",
+        "path": "assets/raw/AIRS-0002/Spinal Cord.glb",
+        "bytes": 2061960,
+        "sha256": "ff80c89941b042c0f1d673f11a64a3a2699115d274f8c5b670232754a745f508",
+        "technical_validation": {
+          "status": "passed",
+          "errors": 0,
+          "warnings": 0,
+          "limitations": null
+        },
+        "visual_review": {
+          "status": "pass",
+          "evidence": "browser-qa-report.json"
+        },
+        "baseline_comparison": "not_applicable",
+        "local_browser_metrics": {
+          "load_and_first_render_ms": 140,
+          "approx_fps": 143,
+          "rendered_triangles": 68648,
+          "draw_calls": 259,
+          "viewport": {
+            "width": 392,
+            "height": 450,
+            "pixelRatio": 1.25
+          },
+          "mesh_count": 259,
+          "required_extensions": [],
+          "recorded_at": "2026-12-14T10:57:02.203Z"
+        }
+      },
+      "other_versions": []
+    },
+    {
+      "asset_id": "AIRS-0003",
+      "title": "Neuron",
+      "concepts": [
+        "Nervous tissue",
+        "Dendrites",
+        "Cell body",
+        "Axon",
+        "Nerve impulses"
+      ],
+      "reported_source": "Sketchfab / AiZity",
+      "reported_license": "CC-BY-4.0",
+      "source_url": null,
+      "creator": null,
+      "license_url": null,
+      "attribution": null,
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "status": "draft_pending_approval",
+      "description": "A three-dimensional neuron model for introducing the structure of a nerve cell and explaining the direction of nerve impulse transmission.",
+      "tags": [
+        "neuron",
+        "nerve cell",
+        "dendrite",
+        "cell body",
+        "axon",
+        "nerve impulse",
+        "nervous tissue"
+      ],
+      "educational_limitations": "Mesh names are generic; individual anatomical labels require manual confirmation.",
+      "publishable": false,
+      "thumbnail_path": null,
+      "raw_file": {
+        "path": "assets/raw/AIRS-0003/Neuron.glb",
+        "bytes": 2636852,
+        "sha256": "63c09ab6c9c440fee8fc0d1c06a4e795e25494de9e7b817c546b04abb99e6263",
+        "mesh_count": 48,
+        "estimated_triangles": 124218,
+        "validation_status": "passed",
+        "validation_errors": 0
+      },
+      "source_evidence": {
+        "candidate_url": null,
+        "notes": "Match exact downloaded asset and license before approval. Earlier reported source/license is not verified.",
+        "verified_at": null,
+        "evidence_path": null
+      },
+      "commercial_use_approved": false,
+      "delivery_candidate": {
+        "variant": "raw",
+        "path": "assets/raw/AIRS-0003/Neuron.glb",
+        "bytes": 2636852,
+        "sha256": "63c09ab6c9c440fee8fc0d1c06a4e795e25494de9e7b817c546b04abb99e6263",
+        "technical_validation": {
+          "status": "passed",
+          "errors": 0,
+          "warnings": 0,
+          "limitations": null
+        },
+        "visual_review": {
+          "status": "pass",
+          "evidence": "browser-qa-report.json"
+        },
+        "baseline_comparison": "not_applicable",
+        "local_browser_metrics": {
+          "load_and_first_render_ms": 67,
+          "approx_fps": 144,
+          "rendered_triangles": 124218,
+          "draw_calls": 48,
+          "viewport": {
+            "width": 392,
+            "height": 450,
+            "pixelRatio": 1.25
+          },
+          "mesh_count": 48,
+          "required_extensions": [],
+          "recorded_at": "2026-12-14T10:55:36.867Z"
+        }
+      },
+      "other_versions": []
+    },
+    {
+      "asset_id": "AIRS-0004",
+      "title": "Synapse",
+      "concepts": [
+        "Chemical transmission",
+        "Communication between neurons"
+      ],
+      "reported_source": null,
+      "reported_license": null,
+      "source_url": null,
+      "creator": null,
+      "license_url": null,
+      "attribution": null,
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "status": "draft_pending_approval",
+      "description": "A schematic chemical synapse model with named presynaptic and postsynaptic components, synaptic vesicles and neurotransmitters for introducing communication between neurons.",
+      "tags": [
+        "synapse",
+        "chemical synapse",
+        "neurotransmitter",
+        "synaptic vesicle",
+        "axon terminal",
+        "receptor",
+        "neural communication"
+      ],
+      "educational_limitations": "Static illustration; does not simulate neurotransmitter release or receptor activation.",
+      "publishable": false,
+      "thumbnail_path": null,
+      "raw_file": {
+        "path": "assets/raw/AIRS-0004/Synapse.glb",
+        "bytes": 517160,
+        "sha256": "e0bf352bee1cceb686b82c4f2a7b0d721cda64187f8a45f169c13a73f825b333",
+        "mesh_count": 41,
+        "estimated_triangles": 14804,
+        "validation_status": "passed",
+        "validation_errors": 0
+      },
+      "source_evidence": {
+        "candidate_url": null,
+        "notes": "Earlier sourcing discussion mentioned Innerscene and CC0, but exact download and license evidence missing. Treat as unverified lead only.",
+        "verified_at": null,
+        "evidence_path": null
+      },
+      "commercial_use_approved": false,
+      "delivery_candidate": {
+        "variant": "raw",
+        "path": "assets/raw/AIRS-0004/Synapse.glb",
+        "bytes": 517160,
+        "sha256": "e0bf352bee1cceb686b82c4f2a7b0d721cda64187f8a45f169c13a73f825b333",
+        "technical_validation": {
+          "status": "passed",
+          "errors": 0,
+          "warnings": 0,
+          "limitations": null
+        },
+        "visual_review": {
+          "status": "pass",
+          "evidence": "browser-qa-report.json"
+        },
+        "baseline_comparison": "not_applicable",
+        "local_browser_metrics": {
+          "load_and_first_render_ms": 210,
+          "approx_fps": 143,
+          "rendered_triangles": 14804,
+          "draw_calls": 41,
+          "viewport": {
+            "width": 392,
+            "height": 450,
+            "pixelRatio": 1.25
+          },
+          "mesh_count": 41,
+          "required_extensions": [],
+          "recorded_at": "2026-12-14T10:57:13.707Z"
+        }
+      },
+      "other_versions": []
+    },
+    {
+      "asset_id": "AIRS-0005",
+      "title": "Skeletal Musculature",
+      "concepts": [
+        "Nervous tissue and muscle interaction",
+        "Voluntary movement",
+        "Muscular response"
+      ],
+      "reported_source": null,
+      "reported_license": null,
+      "source_url": null,
+      "creator": null,
+      "license_url": null,
+      "attribution": null,
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "status": "draft_pending_approval",
+      "description": "A full-body skeletal musculature model for introducing muscles as effectors in nervous-system-controlled movement.",
+      "tags": [
+        "skeletal muscles",
+        "muscular response",
+        "effectors",
+        "voluntary movement",
+        "muscle contraction",
+        "motor control"
+      ],
+      "educational_limitations": "Static anatomy; does not depict a neuromuscular junction or demonstrate contraction directly.",
+      "publishable": false,
+      "thumbnail_path": null,
+      "raw_file": {
+        "path": "assets/raw/AIRS-0005/Sketal Musculature.glb",
+        "bytes": 14314536,
+        "sha256": "9744d3dffced835961104447d23a781ad469588289ce322d84d000e0d498326c",
+        "mesh_count": 634,
+        "estimated_triangles": 984688,
+        "validation_status": "passed",
+        "validation_errors": 0
+      },
+      "source_evidence": {
+        "candidate_url": null,
+        "notes": "Earlier sourcing discussion mentioned Ecorche/BodyParts3D/Z-Anatomy and CC BY-SA 4.0, but exact download and license evidence missing. Treat as unverified lead only.",
+        "verified_at": null,
+        "evidence_path": null
+      },
+      "commercial_use_approved": false,
+      "delivery_candidate": {
+        "variant": "raw",
+        "path": "assets/raw/AIRS-0005/Sketal Musculature.glb",
+        "bytes": 14314536,
+        "sha256": "9744d3dffced835961104447d23a781ad469588289ce322d84d000e0d498326c",
+        "technical_validation": {
+          "status": "passed",
+          "errors": 0,
+          "warnings": 0,
+          "limitations": null
+        },
+        "visual_review": {
+          "status": "pending_record",
+          "evidence": "User screenshot of original; formal multi-angle verdict not recorded."
+        },
+        "baseline_comparison": "original_preferred_optimized_rejected",
+        "local_browser_metrics": {
+          "load_and_first_render_ms": 186,
+          "approx_fps": 143,
+          "rendered_triangles": 984688,
+          "draw_calls": 634,
+          "mesh_count": 634,
+          "evidence": "user screenshot; single local observation"
+        }
+      },
+      "other_versions": [
+        {
+          "variant": "optimized",
+          "path": "assets/processed/AIRS-0005/Skeletal Musculature.optimized.glb",
+          "technical_validation": "passed_with_extension_limitation",
+          "visual_review": "rejected",
+          "notes": "Significant visual distortion compared with original; exact cause not established."
+        }
+      ]
+    }
+  ],
+  "draft_revision": 1,
+  "scope": "Local pilot metadata draft. Not a publication manifest. Curriculum links, licenses and scientific accuracy require review. Original starter schema fields retained.",
+  "evidence": {
+    "intake": "reports/intake-report.json",
+    "raw_validation": "reports/gltf-validation/summary.json",
+    "processed_validation": "reports/gltf-validation-processed/summary.json",
+    "browser_qa": "browser-qa-report.json (user-exported, 4 records)",
+    "musculature_visual": "User screenshots: original renders recognizably; optimized visually distorted."
+  }
+}

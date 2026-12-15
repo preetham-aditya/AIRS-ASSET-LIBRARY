@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "draft_revision": 1,
+  "batch_id": "BATCH-001",
+  "curriculum": "NCERT",
+  "grade": 10,
+  "subject": "Science",
+  "chapter": "Control and Coordination",
+  "scope": "Proposed concept segments and relevance labels; not exact textbook headings or existing AIRS identifiers. No production recommendations until reviewed and linked to actual lesson segment IDs.",
+  "segments": [
+    {
+      "draft_segment_id": "pilot-control-coordination-nervous-tissue",
+      "airs_segment_id": null,
+      "title": "Structure of a neuron",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0003",
+          "relevance": "primary",
+          "rationale": "Direct illustration of a nerve cell."
+        },
+        {
+          "asset_id": "AIRS-0004",
+          "relevance": "supporting",
+          "rationale": "Related illustration of the connection between neurons."
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "pilot-control-coordination-nerve-impulse",
+      "airs_segment_id": null,
+      "title": "Nerve impulse transmission and communication between neurons",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0003",
+          "relevance": "primary",
+          "rationale": "Shows the structures along which a nerve impulse travels."
+        },
+        {
+          "asset_id": "AIRS-0004",
+          "relevance": "primary",
+          "rationale": "Illustrates chemical communication at a synapse."
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "pilot-control-coordination-reflex-action",
+      "airs_segment_id": null,
+      "title": "Reflex action and reflex arc",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0002",
+          "relevance": "primary",
+          "rationale": "Illustrates spinal cord and sensory/motor roots."
+        },
+        {
+          "asset_id": "AIRS-0003",
+          "relevance": "supporting",
+          "rationale": "Shows a nerve cell involved in the pathway."
+        },
+        {
+          "asset_id": "AIRS-0004",
+          "relevance": "supporting",
+          "rationale": "Illustrates synaptic communication in neural circuits."
+        },
+        {
+          "asset_id": "AIRS-0005",
+          "relevance": "supporting",
+          "rationale": "Illustrates skeletal muscle as an effector; not a complete reflex-arc model."
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "pilot-control-coordination-human-brain",
+      "airs_segment_id": null,
+      "title": "Human brain and its major regions",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0001",
+          "relevance": "primary",
+          "rationale": "Shows segmented brain structures."
+        },
+        {
+          "asset_id": "AIRS-0002",
+          "relevance": "supporting",
+          "rationale": "Complements the brain as part of the central nervous system."
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "pilot-control-coordination-muscular-response",
+      "airs_segment_id": null,
+      "title": "How nervous tissue causes action",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0005",
+          "relevance": "primary",
+          "rationale": "Illustrates muscles as effectors, but not their contraction mechanism."
+        },
+        {
+          "asset_id": "AIRS-0003",
+          "relevance": "supporting",
+          "rationale": "Illustrates the nerve-cell context for motor signals."
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "pilot-control-coordination-plant-coordination",
+      "airs_segment_id": null,
+      "title": "Coordination in plants and tropic movements",
+      "review_status": "pending",
+      "asset_mappings": [],
+      "coverage_note": "No sufficiently direct model in pilot batch; do not force recommendations."
+    },
+    {
+      "draft_segment_id": "pilot-control-coordination-animal-hormones",
+      "airs_segment_id": null,
+      "title": "Hormones in animals",
+      "review_status": "pending",
+      "asset_mappings": [],
+      "coverage_note": "No sufficiently direct model in pilot batch; do not force recommendations."
+    }
+  ]
+}
