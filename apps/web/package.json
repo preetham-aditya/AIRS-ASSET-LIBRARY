@@ -1,0 +1,27 @@
+{
+  "name": "@airs/asset-library-web",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/run-next.cjs dev --hostname 127.0.0.1",
+    "build": "node scripts/run-next.cjs build",
+    "start": "node scripts/run-next.cjs start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "engines": { "node": ">=20.9.0" },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.180.0",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
+  }
+}
