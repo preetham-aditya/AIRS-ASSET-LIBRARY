@@ -6,7 +6,7 @@
     "dev": "node scripts/run-next.cjs dev --hostname 127.0.0.1",
     "build": "node scripts/run-next.cjs build",
     "start": "node scripts/run-next.cjs start --hostname 127.0.0.1",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/run-next.cjs typegen && tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "engines": { "node": ">=20.9.0" },
