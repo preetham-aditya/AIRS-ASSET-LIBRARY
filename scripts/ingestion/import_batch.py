@@ -193,6 +193,11 @@ def reconcile(root, catalog_path, manifest, observations, dry_run):
             hashes[audit_tool.sha256(path)].add(aid)
     previous = defaultdict(list)
     for row in curated.values():
+        acquisition = row.get("acquisition")
+        digest = acquisition.get("sha256") if isinstance(acquisition, dict) else None
+        if isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest):
+            # An interrupted copy still reserves the original for its assigned ID.
+            hashes[digest].add(row["asset_id"])
         if row.get("acquisition_batch") == batch:
             previous[source_key(row.get("source_url"))].append(row)
 
