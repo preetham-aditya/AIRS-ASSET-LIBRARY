@@ -50,3 +50,11 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Local application and delivery artifacts
+*.tsbuildinfo
+git-transfer/
+deliverables/
+test-results/
+playwright-report/
+reports/browser-smoke/

@@ -79,3 +79,28 @@ test('policy change and duplicate cache rows force new validation', async t => {
   const s=await setup(t); await s.put(raw,'abc'); const a=await s.validate(); a.assets[0].validation_policy='old'; await s.put(s.summaryPath, JSON.stringify(a));
   const b=await s.validate(); assert.equal(b.validated,1); b.assets.push(b.assets[0]); await s.put(s.summaryPath,JSON.stringify(b)); assert.equal((await s.validate()).validated,1);
 });
+
+test('copied detailed report cannot validate a different model', async t => {
+  const s = await setup(t);
+  await s.put(raw, 'Xbc'); await s.put('assets/raw/NEW-2/pass.glb', 'abc');
+  const first = await s.validate();
+  first.assets[0].report = first.assets[1].report;
+  first.assets[0].report_sha256 = first.assets[1].report_sha256;
+  first.assets[0].status = 'passed';
+  await s.put(s.summaryPath, JSON.stringify(first));
+  const second = await s.validate();
+  assert.equal(second.failed, 1);
+  assert.equal(second.validated, 1);
+  assert.equal(second.cached, 1);
+});
+
+test('summary status changes cannot hide a detailed failure', async t => {
+  const s = await setup(t); await s.put(raw, 'Xbc');
+  const first = await s.validate();
+  first.assets[0].status = 'passed'; first.assets[0].errors = 0;
+  await s.put(s.summaryPath, JSON.stringify(first));
+  const second = await s.validate();
+  assert.equal(second.cached, 1);
+  assert.equal(second.failed, 1);
+  assert.equal(second.assets[0].errors, 1);
+});

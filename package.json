@@ -1,0 +1,19 @@
+{
+  "name": "airs-asset-library",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local curriculum-aware educational 3D asset library and reviewed publishing workflow",
+  "scripts": {
+    "setup": "python scripts/project.py setup",
+    "setup:processing": "npm ci --prefix scripts/processing",
+    "ingest": "python scripts/ingestion/ingest.py",
+    "test": "python scripts/project.py test",
+    "check": "python scripts/project.py check",
+    "dev": "npm run dev --prefix apps/web",
+    "build": "npm run build --prefix apps/web",
+    "start": "npm run start --prefix apps/web",
+    "typecheck": "npm run typecheck --prefix apps/web",
+    "test:browser": "node tests/browser/smoke.cjs"
+  },
+  "engines": { "node": ">=22.0.0" }
+}

@@ -35,7 +35,7 @@ function issueFields(report) {
   }
   const counts = new Map();
   for (const issue of issues.messages) {
-    if (!Number.isInteger(issue.severity) || typeof issue.code !== 'string') throw new Error('Malformed validator issue');
+    if (!Number.isInteger(issue.severity) || issue.severity < 0 || issue.severity > 3 || typeof issue.code !== 'string') throw new Error('Malformed validator issue');
     const key = `${issue.severity}:${issue.code}`;
     counts.set(key, (counts.get(key) || 0) + 1);
   }
@@ -60,8 +60,14 @@ async function reuse(root, reportDir, old, row, version) {
     if (!inside(await fs.realpath(path.join(reportDir, 'evidence')), real)) return null;
     const bytes = await fs.readFile(real);
     if (sha256(bytes) !== old.report_sha256) return null;
+    const report = parse(bytes);
+    // Bind the detailed evidence itself to the byte snapshot. A copied report
+    // for a different file must never become a cache hit through a summary edit.
+    const binding = report._airs;
+    if (!binding || !['asset_id', 'file', 'sha256', 'bytes', 'validator_version', 'validation_policy']
+      .every(key => binding[key] === row[key])) return null;
     // Recompute status from the cached detailed report, not just the old summary status.
-    return { ...row, ...issueFields(parse(bytes)), report: old.report, report_sha256: old.report_sha256,
+    return { ...row, ...issueFields(report), report: old.report, report_sha256: old.report_sha256,
       recordedAt: old.recordedAt, execution: 'cached' };
   } catch { return null; }
 }
@@ -75,7 +81,11 @@ async function run({ root, mode = 'raw', validator, force = false, logger = cons
   const version = validator.version();
   if (typeof version !== 'string' || !version) throw new Error('Validator version unavailable');
   let files;
-  try { files = await walk(assetDir); }
+  try {
+    const realAssetDir = await fs.realpath(assetDir);
+    if (!inside(await fs.realpath(root), realAssetDir)) throw new Error('Asset directory resolves outside the project');
+    files = await walk(assetDir);
+  }
   catch (error) { if (error.code === 'ENOENT' && mode === 'processed') files = []; else throw error; }
   const ignored = files.filter(f => path.relative(assetDir, f).split(path.sep).length < 2);
   if (ignored.length) throw new Error('GLBs must be organized under asset ID folders: ' + ignored.map(f => relative(root, f)).join(', '));
@@ -116,7 +126,7 @@ async function run({ root, mode = 'raw', validator, force = false, logger = cons
         });
         const fields = issueFields(report);
         const reportFile = path.join(reportDir, 'evidence', `${randomUUID()}.report.json`);
-        const bytes = jsonBytes(report);
+        const bytes = jsonBytes({ ...report, _airs: { ...row } });
         await atomicWrite(reportFile, bytes);
         result = { ...row, ...fields, report: relative(root, reportFile), report_sha256: sha256(bytes),
           recordedAt: new Date().toISOString(), execution: 'validated' };
@@ -130,7 +140,7 @@ async function run({ root, mode = 'raw', validator, force = false, logger = cons
     if (result.reason) logger.warn(`  ${result.reason}`);
   }
   const summary = {
-    schema_version: 3, validator_version: version, validation_policy: POLICY,
+    schema_version: 3, run_id: randomUUID(), validator_version: version, validation_policy: POLICY,
     generated_at: new Date().toISOString(),
     scope: `Local ${mode} technical validation; checksum binds tested bytes, not visual, scientific or licensing approval. Unsupported extensions may limit coverage.`,
     total: results.length, passed: results.filter(r => r.status === 'passed').length,
@@ -157,13 +167,15 @@ module.exports = { run, POLICY };
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2);
-    const flags = args.filter(a => a.startsWith('-'));
-    const modes = args.filter(a => !a.startsWith('-'));
-    if (flags.some(a => a !== '--force') || modes.length > 1 || (modes.length && !['raw','processed'].includes(modes[0]))) {
-      console.error('Usage: node validate_glb_v3.cjs [raw|processed] [--force]'); process.exitCode = 2; return;
+    let mode = 'raw', modeSet = false, force = false, root = path.resolve(__dirname, '..', '..');
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--force') force = true;
+      else if (args[i] === '--root' && args[i + 1] && !args[i + 1].startsWith('-')) root = path.resolve(args[++i]);
+      else if (['raw', 'processed'].includes(args[i]) && !modeSet) { mode = args[i]; modeSet = true; }
+      else { console.error('Usage: node validate_glb_v3.cjs [raw|processed] [--force] [--root DIRECTORY]'); process.exitCode = 2; return; }
     }
     const validator = require('gltf-validator');
-    const result = await run({ root: path.resolve(__dirname, '..', '..'), mode: modes[0] || 'raw', validator, force: flags.includes('--force') });
+    const result = await run({ root, mode, validator, force });
     if (result.failed) process.exitCode = 1;
   })().catch(error => { console.error(error.message || error); process.exitCode = 1; });
 }
