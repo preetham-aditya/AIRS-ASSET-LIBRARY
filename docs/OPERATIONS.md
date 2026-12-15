@@ -1,0 +1,62 @@
+# Operations and troubleshooting
+
+## Each work session
+
+Check `git status`, start or continue a feature branch, and run relevant tests before committing. Use `python scripts/project.py check` for application/integration changes. This runs tests, types and a build; it does not upload assets or deploy anything.
+
+For model/metadata changes, run `python scripts/ingestion/ingest.py` and read `reports/ingestion-summary.json`. Generated reports and GLBs are excluded from ordinary Git history. Retain originals and their evidence in your approved asset backup/storage process.
+
+## Authoritative inputs
+
+`airs.config.json` selects the curated catalog, mappings, generated output and browser review report. The pilot points to the `batch-001` drafts. Older catalog files are preserved, but editing a file not selected by this configuration does not change the active library.
+
+Technical facts come from files and validation reports. Educational concepts, limitations, provenance and curriculum mappings come from curated input. Browser reviews identify exact bytes. Generated metadata merges these inputs and can be rebuilt.
+
+| Result | Meaning | Next action |
+| --- | --- | --- |
+| Technical `passed` | Supported glTF rules passed for the recorded bytes | Continue the remaining reviews |
+| Failed original, usable selected version | Original defect remains in history | Keep the original and assess the separate candidate |
+| Unsupported extension information | Validator coverage is limited | Inspect the report and test rendering with the right decoder |
+| `complete_with_review` | Ingestion finished; manual decisions remain | Address the review queue |
+| Earlier visual pass / recheck | Historical observation without current hash binding | Review and save the current version |
+| Rejected processed version | Known visual/geometry problem | Use the baseline or a separately corrected candidate |
+| File changed | Current bytes differ from evidence | Re-run ingestion and review the new bytes |
+| No relevant model | An explicit curriculum gap | Source a suitable model; do not force an adjacent concept |
+
+Size and triangle warnings guide attention. They are not mandatory compression commands.
+
+## Preview and review
+
+Camera fitting, rotation and zoom do not edit the GLB. The viewer bundles a local Meshopt decoder. Loading successfully is not a scientific or visual approval.
+
+For a processed model, compare matching structures from several viewpoints. Check proportions, orientation, parts, materials and educational relationships. A static comparison does not validate animations or morph targets. Record the limitation rather than approving untested behavior.
+
+Saving a review archives the prior report. If another review is being saved, retry after that operation finishes. After a crash, remove a stale `.lock` only after confirming no app instance is saving a review.
+
+The local reviewer uses a loopback-only development server. The production integration uses authenticated server-controlled roles. Do not expose this filesystem adapter as the AIRS production service.
+
+## Troubleshooting
+
+**PowerShell blocks npm.ps1:** use `npm.cmd` or the `.bat` launchers; no machine-wide policy change is required.
+
+**Python missing:** try `py -3 scripts/project.py setup` and use that launcher for later commands. Reopen the terminal after installing Node/Python.
+
+**Missing npm dependencies:** run setup. The ZIP excludes `node_modules`; locked installs restore it. Dependencies are installed once, not downloaded on each model preview.
+
+**No models after cloning:** GLBs are excluded from Git. Copy the ZIP's `assets/` contents to matching locations, then ingest.
+
+**Published list empty:** expected for the supplied drafts. Complete real reviews and the AIRS integration before production use.
+
+**Candidate disappeared:** inspect changed/missing bytes, technical failures, a rejected review, or a curated path mismatch. Ingestion does not undo human rejection or select the smallest file.
+
+**WebGL unavailable:** use a WebGL2-capable browser/device. A failed load must remain a failed load. The delivery's software-rendering browser tests are not school-device performance benchmarks.
+
+**External textures rejected:** intake expects a self-contained GLB. Package the resources into a GLB or explicitly design a future bundle format. The current server and validator do not retrieve arbitrary external model resources.
+
+**Old HTML preview:** the maintained viewer/reviewer is in `apps/web`. The old preview path points you to the new app and is no longer a hardcoded asset list.
+
+**Supabase failure:** start with the dry-run plan and DATABASE.md. Server credentials stay in environment variables. Local work continues without them.
+
+## Decisions that need evidence
+
+Filenames do not establish source rights or anatomy. Node names do not establish valid educational labels. A high FPS reading on one computer does not establish target-device performance. A smaller technically valid file does not establish equivalent appearance. Keep those decisions attached to the exact model version and a reviewer.
