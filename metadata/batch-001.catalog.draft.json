@@ -468,7 +468,7 @@
     {
       "asset_id": "AIRS-0007",
       "title": "Urinary system with kidneys",
-      "description": "Trace urine from kidneys to bladder; distinguish organs from the existing isolated kidney.",
+      "description": "Trace urine from the kidneys through the ureters to the bladder.",
       "curriculum": "",
       "grade": "",
       "chapter": "",
@@ -762,7 +762,7 @@
     {
       "asset_id": "AIRS-0013",
       "title": "Larynx and trachea, enlarged 3x",
-      "description": "Connect voice production and airway protection; distinguish from the existing lung model.",
+      "description": "Locate the vocal folds, epiglottis and trachea when discussing voice production and airway protection.",
       "curriculum": "",
       "grade": "",
       "chapter": "",
@@ -909,7 +909,7 @@
     {
       "asset_id": "AIRS-0016",
       "title": "Posable anatomical right hand",
-      "description": "Pose a hand in a reflex or voluntary movement activity.",
+      "description": "Inspect the external right hand in its bind pose when discussing finger movement and motor response.",
       "curriculum": "",
       "grade": "",
       "chapter": "",
@@ -1107,7 +1107,7 @@
     {
       "asset_id": "AIRS-0020",
       "title": "Ovary, Female, Right",
-      "description": "Locate ovary in relation to existing uterus asset.",
+      "description": "Inspect the isolated right ovary alongside a whole-system diagram to explain its location.",
       "curriculum": "",
       "grade": "",
       "chapter": "",
