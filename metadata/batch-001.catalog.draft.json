@@ -417,6 +417,989 @@
           "notes": "Significant visual distortion compared with original; exact cause not established."
         }
       ]
+    },
+    {
+      "asset_id": "AIRS-0006",
+      "title": "Alveoli cluster with capillaries, enlarged 500x, cut open",
+      "description": "Inspect air sacs and illustrate oxygen and carbon dioxide exchange.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "alveolar sacs",
+        "capillary network",
+        "gas exchange"
+      ],
+      "tags": [
+        "human anatomy",
+        "alveolar sacs",
+        "capillary network",
+        "gas exchange"
+      ],
+      "educational_limitations": "Simplified and enlarged. Source description calls capillaries red arterial and blue venous; verify pulmonary oxygenation color conventions before teaching. Earlier indexed listing reported 2.5 MB, current opened page 5.2 MB; binary size unverified. Teaching enlargement (500? as described by the source). Review capillary color conventions and cutaway orientation; do not use its dimensions as human alveolus measurements.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "alveoli-cluster-with-capillaries-enlarged-500x-cut-open.glb",
+        "sha256": "9c59488329efa877e61be523691d94bcf65f2bc1ef70cd2b8104eb7b296ec162"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/alveoli-cluster-with-capillaries-enlarged-500x-cut-open-f5808fc9",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/alveoli-cluster-with-capillaries-enlarged-500x-cut-open-f5808fc9",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/alveoli-cluster-with-capillaries-enlarged-500x-cut-open-f5808fc9",
+      "direct_download_url": "https://www.innerscene.com/api/library/alveoli-cluster-with-capillaries-enlarged-500x-cut-open-f5808fc9/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0007",
+      "title": "Urinary system with kidneys",
+      "description": "Trace urine from the kidneys through the ureters to the bladder.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "kidneys",
+        "ureters",
+        "urinary bladder",
+        "urine transport"
+      ],
+      "tags": [
+        "human anatomy",
+        "kidneys",
+        "ureters",
+        "urinary bladder",
+        "urine transport"
+      ],
+      "educational_limitations": "General educational model; confirm urethra, paired ureters, and mesh separation. Not a nephron model.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "urinary-system-with-kidneys.glb",
+        "sha256": "c85334bd726c46dc7d6976b16e0a6fc5a9e5d0e65befc2035e570d84078c107a"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/urinary-system-with-kidneys-dda985bd",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/urinary-system-with-kidneys-dda985bd",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/urinary-system-with-kidneys-dda985bd",
+      "direct_download_url": "https://www.innerscene.com/api/library/urinary-system-with-kidneys-dda985bd/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0008",
+      "title": "Endocrine glands set",
+      "description": "Locate glands and relate them to hormone functions.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "pituitary",
+        "thyroid",
+        "adrenal glands",
+        "pancreas",
+        "hormones"
+      ],
+      "tags": [
+        "human anatomy",
+        "pituitary",
+        "thyroid",
+        "adrenal glands",
+        "pancreas",
+        "hormones"
+      ],
+      "educational_limitations": "Publisher lists gland tags but does not enumerate mesh parts; check all glands and relative locations. No hormone dynamics established.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "endocrine-glands-set.glb",
+        "sha256": "a64d772175328694f0dce79de838ba39d7d563cfeaa039dcc57f14bc1c35e353"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/endocrine-glands-set-d06d648b",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/endocrine-glands-set-d06d648b",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/endocrine-glands-set-d06d648b",
+      "direct_download_url": "https://www.innerscene.com/api/library/endocrine-glands-set-d06d648b/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0009",
+      "title": "Full-body peripheral nervous system figure",
+      "description": "Show whole-body nerve distribution beyond existing brain and cord models.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "peripheral nerves",
+        "sensory pathways",
+        "motor pathways"
+      ],
+      "tags": [
+        "human anatomy",
+        "peripheral nerves",
+        "sensory pathways",
+        "motor pathways"
+      ],
+      "educational_limitations": "Confirm recognizable nerve branches and CNS/PNS distinction; no reflex animation verified.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "full-body-peripheral-nervous-system-figure.glb",
+        "sha256": "85688c0ccb539da8b06ff33d9f10088e7e584b8ff9c874b9a9694ee8b6c7e22b"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/full-body-peripheral-nervous-system-figure-47f2ad6b",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/full-body-peripheral-nervous-system-figure-47f2ad6b",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/full-body-peripheral-nervous-system-figure-47f2ad6b",
+      "direct_download_url": "https://www.innerscene.com/api/library/full-body-peripheral-nervous-system-figure-47f2ad6b/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0010",
+      "title": "Upper digestive organs on stand (stomach cutaway)",
+      "description": "Explore stomach interior and relationships among digestive organs.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "oesophagus",
+        "stomach folds",
+        "duodenum",
+        "bile ducts",
+        "pancreatic duct"
+      ],
+      "tags": [
+        "human anatomy",
+        "oesophagus",
+        "stomach folds",
+        "duodenum",
+        "bile ducts",
+        "pancreatic duct"
+      ],
+      "educational_limitations": "Simplified teaching model with stand and no labels; not a histological model. Remove stand if appropriate; check duct connections. Existing isolated organs are not counted again.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "upper-digestive-organs-on-stand-stomach-cutaway.glb",
+        "sha256": "f9d84e3a57685053d21f4b34c07cd9c163c06a60e334ebca48f8a7bb53b30f33"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/upper-digestive-organs-on-stand-stomach-cutaway-360642aa",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/upper-digestive-organs-on-stand-stomach-cutaway-360642aa",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/upper-digestive-organs-on-stand-stomach-cutaway-360642aa",
+      "direct_download_url": "https://www.innerscene.com/api/library/upper-digestive-organs-on-stand-stomach-cutaway-360642aa/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0011",
+      "title": "Digestive tract",
+      "description": "Trace food through the digestive system, distinct from the upper-organ cutaway.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "alimentary canal",
+        "digestion",
+        "food movement",
+        "absorption"
+      ],
+      "tags": [
+        "human anatomy",
+        "alimentary canal",
+        "digestion",
+        "food movement",
+        "absorption"
+      ],
+      "educational_limitations": "Listing does not specify all components; verify mouth-to-anus continuity and mesh segmentation.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "digestive-tract.glb",
+        "sha256": "5ab589f1e83fd4acd94f25bf802ef28a2f46d5c3ee11fe9ff90fe4e0c765e310"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/digestive-tract-fd5126c3",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/digestive-tract-fd5126c3",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/digestive-tract-fd5126c3",
+      "direct_download_url": "https://www.innerscene.com/api/library/digestive-tract-fd5126c3/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0012",
+      "title": "Human skeleton, anatomical style, 1.75 m on a stand",
+      "description": "Identify skeletal regions and bone relationships.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "major bones",
+        "axial and appendicular skeleton",
+        "joint locations"
+      ],
+      "tags": [
+        "human anatomy",
+        "major bones",
+        "axial and appendicular skeleton",
+        "joint locations"
+      ],
+      "educational_limitations": "Stylized, not a medical reference or confirmed complete 206-bone model; stand present. Existing ecorche is a musculature master model; compare underlying geometry locally.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "human-skeleton-anatomical-style-1-75-m-on-a-stand.glb",
+        "sha256": "076f7d2160f61b6ab63025429f0a02fefac3c692fb0eeb130cdea75798126303"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/human-skeleton-anatomical-style-1-75-m-on-a-stand-56340da6",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/human-skeleton-anatomical-style-1-75-m-on-a-stand-56340da6",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/human-skeleton-anatomical-style-1-75-m-on-a-stand-56340da6",
+      "direct_download_url": "https://www.innerscene.com/api/library/human-skeleton-anatomical-style-1-75-m-on-a-stand-56340da6/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0013",
+      "title": "Larynx and trachea, enlarged 3x",
+      "description": "Locate the vocal folds, epiglottis and trachea when discussing voice production and airway protection.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "vocal folds",
+        "epiglottis",
+        "tracheal cartilage",
+        "airway"
+      ],
+      "tags": [
+        "human anatomy",
+        "vocal folds",
+        "epiglottis",
+        "tracheal cartilage",
+        "airway"
+      ],
+      "educational_limitations": "Simplified 3x enlargement; no phonation animation. Earlier indexed listing 1.2 MB; opened page 3.3 MB, binary size unverified.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "larynx-and-trachea-enlarged-3x.glb",
+        "sha256": "c2636fb5ece3246187aa012b37b8cd2125920240576564d43129c9fd91953b23"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/larynx-and-trachea-enlarged-3x-5ad5bf6b",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/larynx-and-trachea-enlarged-3x-5ad5bf6b",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/larynx-and-trachea-enlarged-3x-5ad5bf6b",
+      "direct_download_url": "https://www.innerscene.com/api/library/larynx-and-trachea-enlarged-3x-5ad5bf6b/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0014",
+      "title": "Lymphatic system figure",
+      "description": "Explain lymph return and links with immune defense.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "lymphatic vessels",
+        "lymph nodes",
+        "tissue fluid",
+        "immunity"
+      ],
+      "tags": [
+        "human anatomy",
+        "lymphatic vessels",
+        "lymph nodes",
+        "tissue fluid",
+        "immunity"
+      ],
+      "educational_limitations": "Publisher does not enumerate vessel nodes; check anatomy and distinction from existing blood vasculature.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "lymphatic-system-figure.glb",
+        "sha256": "70a9a57a4060a987437518eb13f6c174fb5c60c5fc3f84422fdb6b4927fac0c1"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/lymphatic-system-figure-f810172c",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/lymphatic-system-figure-f810172c",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/lymphatic-system-figure-f810172c",
+      "direct_download_url": "https://www.innerscene.com/api/library/lymphatic-system-figure-f810172c/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0015",
+      "title": "Hand bones",
+      "description": "Identify hand bones and relate their arrangement to movement.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "carpals",
+        "metacarpals",
+        "phalanges",
+        "joints"
+      ],
+      "tags": [
+        "human anatomy",
+        "carpals",
+        "metacarpals",
+        "phalanges",
+        "joints"
+      ],
+      "educational_limitations": "Low-poly; verify 27 bones, mesh grouping and anatomical orientation. Compare against full skeleton geometry locally.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "hand-bones.glb",
+        "sha256": "f7da8cf9401b0393bdfbb25cfe75ff09079eacdfe3dd883106eb3f1cf9bb89fa"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/hand-bones-320214c6",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/hand-bones-320214c6",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/hand-bones-320214c6",
+      "direct_download_url": "https://www.innerscene.com/api/library/hand-bones-320214c6/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0016",
+      "title": "Posable anatomical right hand",
+      "description": "Inspect the external right hand in its bind pose when discussing finger movement and motor response.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "finger flexion",
+        "joint movement",
+        "motor response"
+      ],
+      "tags": [
+        "human anatomy",
+        "finger flexion",
+        "joint movement",
+        "motor response"
+      ],
+      "educational_limitations": "External rigged hand; not internal skeletal anatomy. Source reports 16 named bones and no animation; constraints may not transfer to GLB. A static bind-pose preview. The GLB contains one skin with 16 joints and no animation. The viewer provides orbit and zoom; posing and Blender rig constraints require separate tooling.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "hand-posable.glb",
+        "sha256": "4e9a6219f4147f80fbd29cd4c349e1ae1d59d436d81822a0da8247984cb2d4e9"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f",
+      "creator": "Innerscene, adapted from MakeHuman/MPFB CC0 assets",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f",
+      "direct_download_url": "https://www.innerscene.com/api/library/posable-anatomical-right-hand-f6098b4f/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0017",
+      "title": "Tooth cross-section enlarged 5x (molar in bone)",
+      "description": "Show tooth layers, chewing structure and tooth decay.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "enamel",
+        "dentine",
+        "pulp",
+        "roots",
+        "tooth decay"
+      ],
+      "tags": [
+        "human anatomy",
+        "enamel",
+        "dentine",
+        "pulp",
+        "roots",
+        "tooth decay"
+      ],
+      "educational_limitations": "Enlarged cutaway of one molar only; no labels; not a full dentition model.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "tooth-cross-section-enlarged-5x-molar-in-bone.glb",
+        "sha256": "47a67c82664ffdee0977cafe8d08abb4f91389029d71cfa495cdf681addc4599"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664",
+      "direct_download_url": "https://www.innerscene.com/api/library/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0018",
+      "title": "Primary (deciduous) dentition, 20 teeth on a base",
+      "description": "Compare tooth shapes and functions using individual teeth.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "milk teeth",
+        "incisors",
+        "canines",
+        "molars",
+        "chewing"
+      ],
+      "tags": [
+        "human anatomy",
+        "milk teeth",
+        "incisors",
+        "canines",
+        "molars",
+        "chewing"
+      ],
+      "educational_limitations": "Primary teeth only; no premolars or permanent dentition; display base rather than a jaw. Publisher describes separate tooth nodes, not independently inspected.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "primary-deciduous-dentition-20-teeth-on-a-base.glb",
+        "sha256": "8fcf8f56694837ffb44949ad1b0e7bf188b5cad8cd717f2444eac0b7f39c510e"
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/primary-deciduous-dentition-20-teeth-on-a-base-e848c07d",
+      "creator": "Innerscene",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/primary-deciduous-dentition-20-teeth-on-a-base-e848c07d",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/primary-deciduous-dentition-20-teeth-on-a-base-e848c07d",
+      "direct_download_url": "https://www.innerscene.com/api/library/primary-deciduous-dentition-20-teeth-on-a-base-e848c07d/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0019",
+      "title": "Knee, Male, Right",
+      "description": "Demonstrate hinge-joint anatomy and movement.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "knee joint",
+        "femur",
+        "tibia",
+        "articulation"
+      ],
+      "tags": [
+        "human anatomy",
+        "knee joint",
+        "femur",
+        "tibia",
+        "articulation"
+      ],
+      "educational_limitations": "Static adult reference. Inspect coverage of ligaments, cartilage and individual components; animation not supplied.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_M_Knee_R.glb",
+        "sha256": "8d1153729d32184342bd7cff3cbe83b46395adc910037c2e9d95beb836d61e7d"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/3DPX-021004?version=2",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/21004/2",
+      "direct_download_url": null,
+      "attribution": "Knee, Male, Right by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/3DPX-021004?version=2 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0020",
+      "title": "Ovary, Female, Right",
+      "description": "Inspect the isolated right ovary alongside a whole-system diagram to explain its location.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "ovary",
+        "oogenesis",
+        "ovulation"
+      ],
+      "tags": [
+        "human anatomy",
+        "ovary",
+        "oogenesis",
+        "ovulation"
+      ],
+      "educational_limitations": "Isolated right ovary, not a follicular-stage animation; internal follicle visibility unverified. Use one side only. Small isolated right ovary with one mesh. Verify its proportions and distinguish shape from follicular anatomy before teaching.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_F_Ovary_R.glb",
+        "sha256": "99cc2b91602feacaee08ec1771b993fc0f8b0e32a08bdd7fd6b990a6736aa53b"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/3DPX-020980?version=2",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/20980/2",
+      "direct_download_url": null,
+      "attribution": "Ovary, Female, Right by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/3DPX-020980?version=2 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0021",
+      "title": "Fallopian Tube, Female, Left",
+      "description": "Explain the passage of the ovum and typical site of fertilization.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "oviduct",
+        "fertilization",
+        "transport of ovum"
+      ],
+      "tags": [
+        "human anatomy",
+        "oviduct",
+        "fertilization",
+        "transport of ovum"
+      ],
+      "educational_limitations": "Isolated left tube; cannot by itself depict entire reproductive system or fertilization.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_F_Fallopian_Tube_L.glb",
+        "sha256": "5025453048a83c26393b866bc69859a255b4c38816f34ed3a196bfe7d4f33dd1"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/20964",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/20964/2",
+      "direct_download_url": null,
+      "attribution": "Fallopian Tube, Female, Left by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/20964 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0022",
+      "title": "Placenta, Full Term, Female",
+      "description": "Visualize the organ responsible for maternal-fetal exchange.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "placenta",
+        "maternal-fetal exchange",
+        "pregnancy"
+      ],
+      "tags": [
+        "human anatomy",
+        "placenta",
+        "maternal-fetal exchange",
+        "pregnancy"
+      ],
+      "educational_limitations": "Full-term reference; sculpted with partial MRI input. Not a gestational sequence or verified microscopic exchange model. Review-only pending resolution of four non-unit normals in the source. Full-term reference model; pair with a diagram for microscopy or earlier gestational stages.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_F_Placenta.glb",
+        "sha256": "6cc1142de48906e4e42bb1cddce901588b256a41b9b3ac300c0a739cb478cbc6"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/3DPX-020985",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/20985/2",
+      "direct_download_url": null,
+      "attribution": "Placenta, Full Term, Female by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/3DPX-020985 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0023",
+      "title": "Prostate, Male",
+      "description": "Show the accessory gland in male reproductive anatomy.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "prostate",
+        "accessory reproductive glands",
+        "seminal fluid"
+      ],
+      "tags": [
+        "human anatomy",
+        "prostate",
+        "accessory reproductive glands",
+        "seminal fluid"
+      ],
+      "educational_limitations": "Isolated reference organ; need surrounding structures for location; ducts and histology not verified. Embedded mesh names indicate prostate and additional male reproductive anatomy, including seminal vesicles and ducts. Verify their coverage and distinguish the prostate before use.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_M_Prostate.glb",
+        "sha256": "ec1023e0a1b81f71865872bb720404abc7bb6378a54ac71fa9f24579b097f48a"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/3DPX-021015?version=1.01",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/21015/1.01",
+      "direct_download_url": null,
+      "attribution": "Prostate, Male by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/3DPX-021015?version=1.01 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [
+        {
+          "path": "assets/processed/AIRS-0023/VH_M_Prostate.meshopt-ec1023e0a1b8.optimized.glb",
+          "sha256": "4030ed2f2804dc2357aabf9c4daaffdd2a6148b4bee3055fd2328b754559834f",
+          "change": "Added lossless Meshopt compression to the GLB geometry buffers.",
+          "visual_review": "pending",
+          "selected_for_delivery": false
+        }
+      ],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0023/VH_M_Prostate.meshopt-ec1023e0a1b8.optimized.glb",
+          "visual_review": "pending",
+          "notes": "Lossless Meshopt candidate. Compare with the original before selecting."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0024",
+      "title": "Thymus, Male",
+      "description": "Locate thymus and connect endocrine and immune functions.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "thymus",
+        "T-cell maturation",
+        "thymic hormones"
+      ],
+      "tags": [
+        "human anatomy",
+        "thymus",
+        "T-cell maturation",
+        "thymic hormones"
+      ],
+      "educational_limitations": "Adult reference; size and shape differ with age; cell-level function not shown.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_M_Thymus.glb",
+        "sha256": "fd048515346fce788ade60c618743c875d26dd837815ab83f555c1ee2ff0a10d"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/3DPX-021020",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/21020/2",
+      "direct_download_url": null,
+      "attribution": "Thymus, Male by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/3DPX-021020 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0025",
+      "title": "Urinary Bladder, Male",
+      "description": "Isolate bladder for organ-specific highlighting within a urinary-system lesson.",
+      "curriculum": "",
+      "grade": "",
+      "chapter": "",
+      "subject": "Science",
+      "concepts": [
+        "urinary bladder",
+        "urine storage",
+        "micturition"
+      ],
+      "tags": [
+        "human anatomy",
+        "urinary bladder",
+        "urine storage",
+        "micturition"
+      ],
+      "educational_limitations": "Static isolated organ; wall layers, filling dynamics and urethral continuity unverified. Supporting asset; prefer complete urinary model for general lessons.",
+      "acquisition_batch": "BATCH-002",
+      "acquisition": {
+        "download": "VH_M_Urinary_Bladder.glb",
+        "sha256": "43b7f17e3f498d5e494a7757ce86c183ae458f83724ceaf922f6bdd6a35ff339"
+      },
+      "reported_source": "NIH 3D / Human Reference Atlas",
+      "source_url": "https://3d.nih.gov/entries/3DPX-021025",
+      "creator": "Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID",
+      "reported_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html",
+      "download_page_url": "https://3d.nih.gov/entries/download/21025/2",
+      "direct_download_url": null,
+      "attribution": "Urinary Bladder, Male by Kristen Browne, HuBMAP Human Reference Atlas, NIH/NIAID. https://3d.nih.gov/entries/3DPX-021025 | https://creativecommons.org/licenses/by/4.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "publisher_observation": "publisher_collection_statement_confirmed",
+        "publisher_observation_date": "2026-12-15",
+        "publisher_checksum_matched": false,
+        "airs_rights_review": "pending"
+      }
     }
   ],
   "draft_revision": 1,

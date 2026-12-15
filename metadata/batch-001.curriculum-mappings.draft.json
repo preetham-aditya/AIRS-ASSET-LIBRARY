@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "draft_revision": 1,
+  "draft_revision": 2,
   "batch_id": "BATCH-001",
   "curriculum": "NCERT",
   "grade": 10,
   "subject": "Science",
   "chapter": "Control and Coordination",
-  "scope": "Proposed concept segments and relevance labels; not exact textbook headings or existing AIRS identifiers. No production recommendations until reviewed and linked to actual lesson segment IDs.",
+  "scope": "Proposed NCERT teaching segments for the local draft library. BATCH-001 pilot segments retain their context. BATCH-002 segments specify their own grade and chapter, including clearly marked enrichment. Textbook edition, segment links and curriculum approval are pending.",
   "segments": [
     {
       "draft_segment_id": "pilot-control-coordination-nervous-tissue",
@@ -128,6 +128,700 @@
       "review_status": "pending",
       "asset_mappings": [],
       "coverage_note": "No sufficiently direct model in pilot batch; do not force recommendations."
+    },
+    {
+      "draft_segment_id": "draft-ncert-5-milk-teeth",
+      "airs_segment_id": null,
+      "title": "Milk teeth and chewing",
+      "curriculum": "NCERT",
+      "grade": 5,
+      "subject": "Science",
+      "chapter": "Human body and health (enrichment)",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0018",
+          "relevance": "primary",
+          "rationale": "Shows the arrangement and types of teeth in primary dentition.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-6-bones-and-joints",
+      "airs_segment_id": null,
+      "title": "Skeleton and joints",
+      "curriculum": "NCERT",
+      "grade": 6,
+      "subject": "Science",
+      "chapter": "Body Movements (legacy / enrichment)",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0012",
+          "relevance": "primary",
+          "rationale": "Shows the whole skeleton and where joints connect bones.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0015",
+          "relevance": "supporting",
+          "rationale": "Isolates the bones of the hand.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0019",
+          "relevance": "supporting",
+          "rationale": "Shows a knee joint in more detail.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-6-fingers",
+      "airs_segment_id": null,
+      "title": "Bones and movement of the fingers",
+      "curriculum": "NCERT",
+      "grade": 6,
+      "subject": "Science",
+      "chapter": "Body Movements (legacy / enrichment)",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0015",
+          "relevance": "primary",
+          "rationale": "Shows the wrist and finger bones.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0016",
+          "relevance": "supporting",
+          "rationale": "Shows the outer shape of the hand in its bind pose. The viewer does not pose joints.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-7-breathing",
+      "airs_segment_id": null,
+      "title": "Airway and lungs",
+      "curriculum": "NCERT",
+      "grade": 7,
+      "subject": "Science",
+      "chapter": "Life Processes in Animals",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0013",
+          "relevance": "primary",
+          "rationale": "Shows the larynx and trachea at enlarged teaching scale.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0006",
+          "relevance": "supporting",
+          "rationale": "Shows a magnified region of the lung where air and blood come close together.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-7-alimentary-canal",
+      "airs_segment_id": null,
+      "title": "Food movement through the digestive tract",
+      "curriculum": "NCERT",
+      "grade": 7,
+      "subject": "Science",
+      "chapter": "Life Processes in Animals",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0011",
+          "relevance": "primary",
+          "rationale": "Shows the sequence of digestive organs.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0010",
+          "relevance": "supporting",
+          "rationale": "Provides an enlarged view of the stomach and nearby organs.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-7-teeth",
+      "airs_segment_id": null,
+      "title": "Types and structure of teeth",
+      "curriculum": "NCERT",
+      "grade": 7,
+      "subject": "Science",
+      "chapter": "Life Processes in Animals",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0018",
+          "relevance": "primary",
+          "rationale": "Shows the types and placement of primary teeth.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0017",
+          "relevance": "supporting",
+          "rationale": "Shows enamel, dentine, pulp and roots in a molar cross-section.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-7-urine-transport",
+      "airs_segment_id": null,
+      "title": "Kidneys and urine transport",
+      "curriculum": "NCERT",
+      "grade": 7,
+      "subject": "Science",
+      "chapter": "Life Processes in Animals",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0007",
+          "relevance": "primary",
+          "rationale": "Shows where the kidneys, ureters and bladder sit relative to each other.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-7-hormones",
+      "airs_segment_id": null,
+      "title": "Endocrine glands and growth",
+      "curriculum": "NCERT",
+      "grade": 7,
+      "subject": "Science",
+      "chapter": "Adolescence: A Stage of Growth and Change",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0008",
+          "relevance": "primary",
+          "rationale": "Locates several glands that produce hormones discussed at this level.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-9-voice",
+      "airs_segment_id": null,
+      "title": "Vocal folds and sound (enrichment)",
+      "curriculum": "NCERT",
+      "grade": 9,
+      "subject": "Science",
+      "chapter": "Sound",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0013",
+          "relevance": "primary",
+          "rationale": "Locates the vocal folds and airway. Pair with an explanation of vibration.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-alveoli",
+      "airs_segment_id": null,
+      "title": "Alveoli and gas exchange",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "Life Processes",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0006",
+          "relevance": "primary",
+          "rationale": "Shows magnified alveolar sacs and surrounding capillaries.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-digestive-organs",
+      "airs_segment_id": null,
+      "title": "Human digestion and accessory organs",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "Life Processes",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0011",
+          "relevance": "primary",
+          "rationale": "Shows the digestive tract as a system.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0010",
+          "relevance": "primary",
+          "rationale": "Shows the stomach cutaway and duct relationships.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0017",
+          "relevance": "supporting",
+          "rationale": "Links tooth structure to mechanical processing of food.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-excretion",
+      "airs_segment_id": null,
+      "title": "Human excretion and urine transport",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "Life Processes",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0007",
+          "relevance": "primary",
+          "rationale": "Shows bilateral kidneys, ureters and bladder in position.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0025",
+          "relevance": "supporting",
+          "rationale": "Isolates the bladder to explain urine storage.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-lymph",
+      "airs_segment_id": null,
+      "title": "Lymph and tissue fluid",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "Life Processes",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0014",
+          "relevance": "primary",
+          "rationale": "Traces major lymphatic vessels and node groups in a schematic body.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-peripheral-pathways",
+      "airs_segment_id": null,
+      "title": "Peripheral nerves and motor response",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "Control and Coordination",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0009",
+          "relevance": "primary",
+          "rationale": "Shows the spatial distribution of major peripheral nerve pathways.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0016",
+          "relevance": "supporting",
+          "rationale": "Provides an external hand example for discussing motor response. It does not simulate a reflex.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-endocrine-glands",
+      "airs_segment_id": null,
+      "title": "Human glands and hormones",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "Control and Coordination",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0008",
+          "relevance": "primary",
+          "rationale": "Locates endocrine organs for a discussion of hormonal coordination.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-female-reproduction",
+      "airs_segment_id": null,
+      "title": "Ovary, uterine tube and fertilisation",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "How do Organisms Reproduce?",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0020",
+          "relevance": "primary",
+          "rationale": "Locates the isolated right ovary.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0021",
+          "relevance": "primary",
+          "rationale": "Shows regions of the left uterine tube.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": "These are opposite-side reference organs. Use a whole-system diagram to explain their relationship."
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-placenta",
+      "airs_segment_id": null,
+      "title": "Placenta and maternal?fetal exchange",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "How do Organisms Reproduce?",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0022",
+          "relevance": "primary",
+          "rationale": "Shows a full-term placenta and cord structures for a discussion of exchange.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": "The placenta is awaiting technical resolution and is currently available only in review."
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-accessory-glands",
+      "airs_segment_id": null,
+      "title": "Male reproductive accessory glands",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Science",
+      "chapter": "How do Organisms Reproduce?",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0023",
+          "relevance": "primary",
+          "rationale": "Shows the prostate and surrounding reproductive structures for positional context.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-female-reproduction",
+      "airs_segment_id": null,
+      "title": "Ovary, uterine tube and fertilisation",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "Biology",
+      "chapter": "Human Reproduction",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0020",
+          "relevance": "primary",
+          "rationale": "Locates the isolated right ovary.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0021",
+          "relevance": "primary",
+          "rationale": "Shows regions of the left uterine tube.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": "These are opposite-side reference organs. Use a whole-system diagram to explain their relationship."
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-placenta",
+      "airs_segment_id": null,
+      "title": "Placenta and maternal?fetal exchange",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "Biology",
+      "chapter": "Human Reproduction",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0022",
+          "relevance": "primary",
+          "rationale": "Shows a full-term placenta and cord structures for a discussion of exchange.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": "The placenta is awaiting technical resolution and is currently available only in review."
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-accessory-glands",
+      "airs_segment_id": null,
+      "title": "Male reproductive accessory glands",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "Biology",
+      "chapter": "Human Reproduction",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0023",
+          "relevance": "primary",
+          "rationale": "Shows the prostate and surrounding reproductive structures for positional context.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-airway",
+      "airs_segment_id": null,
+      "title": "Upper airway and gas exchange",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Breathing and Exchange of Gases",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0013",
+          "relevance": "primary",
+          "rationale": "Shows the airway structures above the lungs.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0006",
+          "relevance": "primary",
+          "rationale": "Shows alveolar sacs and their capillary network.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-lymph",
+      "airs_segment_id": null,
+      "title": "Lymph circulation",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Body Fluids and Circulation",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0014",
+          "relevance": "primary",
+          "rationale": "Shows the main pathways and node groups for lymph drainage.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-urine-transport",
+      "airs_segment_id": null,
+      "title": "Urinary system and micturition",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Excretory Products and their Elimination",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0007",
+          "relevance": "primary",
+          "rationale": "Shows the urinary tract in context.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0025",
+          "relevance": "supporting",
+          "rationale": "Isolates the organ that stores urine.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-skeleton-and-joints",
+      "airs_segment_id": null,
+      "title": "Axial and appendicular skeleton",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Locomotion and Movement",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0012",
+          "relevance": "primary",
+          "rationale": "Provides a full skeletal reference for locating major bones.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0015",
+          "relevance": "supporting",
+          "rationale": "Provides a detailed example of an appendicular structure.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-joint-structure",
+      "airs_segment_id": null,
+      "title": "Synovial joints and finger movement",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Locomotion and Movement",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0019",
+          "relevance": "primary",
+          "rationale": "Shows the right knee with individually modelled joint structures.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0015",
+          "relevance": "supporting",
+          "rationale": "Locates joints between the bones of the hand.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0016",
+          "relevance": "supporting",
+          "rationale": "Supplies a skinned hand in its bind pose for external comparison.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-peripheral-nerves",
+      "airs_segment_id": null,
+      "title": "Sensory and motor pathways",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Neural Control and Coordination",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0009",
+          "relevance": "primary",
+          "rationale": "Locates major peripheral nerves and their distribution.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-glands",
+      "airs_segment_id": null,
+      "title": "Endocrine glands and the thymus",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Biology",
+      "chapter": "Chemical Coordination and Integration",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0008",
+          "relevance": "primary",
+          "rationale": "Shows major endocrine glands across the whole body.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0024",
+          "relevance": "supporting",
+          "rationale": "Isolates the thymus for endocrine and anatomical context.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-lymphatic-immunity",
+      "airs_segment_id": null,
+      "title": "Lymphatic organs and immunity",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "Biology",
+      "chapter": "Human Health and Disease",
+      "acquisition_batch": "BATCH-002",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0024",
+          "relevance": "primary",
+          "rationale": "Locates the thymus when discussing T-cell maturation.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0014",
+          "relevance": "supporting",
+          "rationale": "Provides context for the distribution of lymph vessels and nodes.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
     }
   ]
 }

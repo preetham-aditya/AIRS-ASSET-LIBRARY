@@ -96,6 +96,7 @@ export interface Segment {
   review_status: string;
   asset_mappings: AssetMapping[];
   coverage_note: string | null;
+  context?: LibrarySnapshot['context'];
 }
 
 export interface LibrarySnapshot {
