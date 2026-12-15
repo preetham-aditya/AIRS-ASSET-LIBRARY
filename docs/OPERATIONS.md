@@ -10,7 +10,23 @@ For model/metadata changes, run `python scripts/ingestion/ingest.py` and read `r
 
 `airs.config.json` selects the curated catalog, mappings, generated output and browser review report. The pilot points to the `batch-001` drafts. Older catalog files are preserved, but editing a file not selected by this configuration does not change the active library.
 
+The configured mapping document can define `curriculum`, `grade`, `subject` and `chapter` on each segment. Segments without overrides use the document defaults. Reference the same asset ID from each relevant segment and give each link its own relevance, reason and review status. Keep proposed mappings pending with local draft IDs until the textbook edition and AIRS segment links are reviewed.
+
 Technical facts come from files and validation reports. Educational concepts, limitations, provenance and curriculum mappings come from curated input. Browser reviews identify exact bytes. Generated metadata merges these inputs and can be rebuilt.
+
+## Import an acquisition batch
+
+Keep the acquisition manifest and its `downloads/` folder together. Use the existing manifest format with a `batch` identifier and the `source_verified_candidates` and `unverified_candidates` arrays. The importer reconciles GLBs using an expected SHA-256, an embedded source URL, or agreement between names in the model and the download listing. For filenames that differ from their titles, supply independently observed listings in `source-evidence/source-evidence-index.json` or pass the file with `--source-observations`. Its `observations` array uses `source_url` and `published_filename` and can also include an `embedded_identity.skin_joint_count` observed at the source.
+
+```powershell
+$batch = 'C:\ai-ready-school\asset-intake\BATCH-003'
+python scripts/ingestion/import_batch.py $batch --dry-run
+python scripts/ingestion/import_batch.py $batch
+python scripts/ingestion/ingest.py
+python scripts/project.py check
+```
+
+The importer also accepts an explicit manifest path. It emits JSON and exits with code 2 when unresolved items remain after eligible records are processed. Review unmatched files, missing metadata, ambiguities and duplicates before curating mappings. An interrupted copy can be retried with the same manifest and source observations. If a crash leaves a `.import.lock` beside the curated catalog, remove that lock only after confirming no importer is running. Publication requires the existing separate review and approval workflow.
 
 | Result | Meaning | Next action |
 | --- | --- | --- |

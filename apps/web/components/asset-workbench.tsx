@@ -96,6 +96,7 @@ export default function AssetWorkbench() {
 
   const effectiveSegmentId = segmentId === null && data?.segments.length ? segmentKey(data.segments[0]) : segmentId || null;
   const segment = data ? findSegment(data.segments, effectiveSegmentId) : undefined;
+  const context = segment ? segment.context ?? data?.context : undefined;
   const suggestions = useMemo(() => data ? recommend(data.assets, data.segments,
     { segmentId: effectiveSegmentId, text: topicText }, mode) : [], [data, effectiveSegmentId, topicText, mode]);
   const available = useMemo(() => data ? eligibleAssets(data.assets, mode) : [], [data, mode]);
@@ -143,9 +144,9 @@ export default function AssetWorkbench() {
       {!data && !loadError && <div className="loading-state" role="status"><span className="spinner" />Reading the asset catalog…</div>}
       {notice && <div className="notice" role="status" data-testid="notice"><span>{notice}</span><button type="button" aria-label="Dismiss notification" onClick={() => setNotice('')}>×</button></div>}
       {data && tab === 'library' && <>
-        <section className="context-bar" aria-labelledby="context-heading"><div className="context-heading"><span className="step-number">01</span><div><h2 id="context-heading">Choose the teaching moment</h2><p>{[data.context.curriculum, data.context.grade && `Grade ${data.context.grade}`, data.context.chapter].filter(Boolean).join(' · ') || 'Choose or describe a topic segment.'}</p></div></div>
+        <section className="context-bar" aria-labelledby="context-heading"><div className="context-heading"><span className="step-number">01</span><div><h2 id="context-heading">Choose the teaching moment</h2><p>{[context?.curriculum, context?.grade && `Grade ${context.grade}`, context?.chapter].filter(Boolean).join(' · ') || 'Choose or describe a topic segment.'}</p></div></div>
           <div className="context-fields"><label>Active topic segment<select value={effectiveSegmentId || ''} onChange={(event) => changeContext(event.target.value)} data-testid="context-select">
-            {data.segments.map((row) => <option key={segmentKey(row)} value={segmentKey(row)}>{row.title}</option>)}
+            {data.segments.map((row) => <option key={segmentKey(row)} value={segmentKey(row)}>{row.context?.grade ? `Grade ${row.context.grade} · ${row.title}` : row.title}</option>)}
             <option value="">Describe a different topic…</option></select></label>
             <label className="mode-control">Library view<select value={mode} onChange={(event) => { setMode(event.target.value as LibraryMode); setSelectedId(''); }} data-testid="library-mode">
               <option value="draft">Draft workspace</option><option value="published">Published library</option></select></label></div>

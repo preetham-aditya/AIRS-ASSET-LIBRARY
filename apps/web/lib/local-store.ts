@@ -222,21 +222,28 @@ export async function loadLibrary(root = libraryRoot()): Promise<LibrarySnapshot
     assets.push(asset);
   }
   const segmentIds = new Set<string>();
+  const context = { curriculum: text(mappings.curriculum), subject: text(mappings.subject),
+    grade: String(mappings.grade ?? ''), chapter: text(mappings.chapter) };
   const segments: Segment[] = rows(mappings.segments).map((input) => {
     const draftId = text(input.draft_segment_id, text(input.segment_id));
     const airsId = textOrNull(input.airs_segment_id);
     const key = airsId || draftId;
     if (!key || segmentIds.has(key)) throw new HttpError(503, 'Curriculum mappings contain a missing or duplicate segment ID.');
     segmentIds.add(key);
+    const segmentContext = ('curriculum' in input || 'subject' in input || 'grade' in input || 'chapter' in input)
+      ? { curriculum: text(input.curriculum, context.curriculum), subject: text(input.subject, context.subject),
+          grade: typeof input.grade === 'number' ? String(input.grade) : text(input.grade, context.grade),
+          chapter: text(input.chapter, context.chapter) }
+      : undefined;
     return { draft_segment_id: draftId, airs_segment_id: airsId, title: text(input.title, key),
       review_status: text(input.review_status, 'pending'), coverage_note: textOrNull(input.coverage_note),
+      ...(segmentContext ? { context: segmentContext } : {}),
       asset_mappings: rows(input.asset_mappings).map((row) => ({ asset_id: text(row.asset_id),
         relevance: text(row.relevance, 'supporting'), rationale: text(row.rationale),
         ...(typeof row.review_status === 'string' ? { review_status: row.review_status } : {}) })) };
   });
   return { schema_version: 1, generated_at: textOrNull(catalog.generated_at), loaded_at: new Date().toISOString(), assets, segments,
-    context: { curriculum: text(mappings.curriculum), subject: text(mappings.subject),
-      grade: String(mappings.grade ?? ''), chapter: text(mappings.chapter) }, warnings: strings(catalog.report_warnings) };
+    context, warnings: strings(catalog.report_warnings) };
 }
 
 export function lookupVersion(snapshot: LibrarySnapshot, assetId: string, versionPath: string): { asset: Asset; version: AssetVersion } {

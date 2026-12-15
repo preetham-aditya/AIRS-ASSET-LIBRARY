@@ -28,7 +28,7 @@ def sha256(path):
     return h.hexdigest()
 
 
-def inspect_glb(path, root, size_target):
+def inspect_glb(path, root, size_target, *, include_identity=False):
     size = path.stat().st_size
     result = {'file': path.relative_to(root).as_posix(), 'bytes': size,
               'sha256': sha256(path), 'errors': [], 'warnings': []}
@@ -108,6 +108,12 @@ def inspect_glb(path, root, size_target):
                            'animation_names': [x.get('name') for x in model.get('animations', [])],
                            'skin_count': len(model.get('skins', [])), 'extensions_used': model.get('extensionsUsed', []),
                            'extensions_required': model.get('extensionsRequired', []), 'external_resource_uris': external})
+            if include_identity:
+                result['identity'] = {
+                    'asset': model['asset'], 'extras': model.get('extras'),
+                    'scene_names': [scene.get('name') for scene in model.get('scenes', [])],
+                    'skin_joint_counts': [len(skin.get('joints', [])) for skin in model.get('skins', [])],
+                }
     except (OSError, ValueError, TypeError, KeyError, AttributeError, struct.error, IndexError) as exc:
         errors.append(str(exc))
     result['status'] = 'failed' if errors else ('review' if warnings else 'basic_checks_passed')

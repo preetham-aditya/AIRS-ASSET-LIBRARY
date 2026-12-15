@@ -40,7 +40,10 @@ async function main() {
     }
     if (!ready) throw new Error('Server did not become ready: ' + logs);
     const snapshot = await (await fetch(base + '/api/library')).json();
-    const eligible = snapshot.assets.filter(asset => asset.versions.some(v => v.path === asset.delivery_candidate?.path && v.technical_validation.status === 'passed' && v.file_state === 'current'));
+    const eligible = snapshot.assets.filter(asset => asset.versions.some(v => v.path === asset.delivery_candidate?.path &&
+      v.technical_validation.status === 'passed' && v.technical_validation.evidence_verified === true &&
+      v.file_state === 'current' && !v.inspection_errors.length && !v.external_resource_uris.length &&
+      !['rejected', 'fail', 'failed'].includes(v.browser_qa.visual_verdict)));
     assert(eligible.length > 0, 'No selected models to exercise');
     const segment = snapshot.segments.find(s => s.asset_mappings.some(m => eligible.some(a => a.asset_id === m.asset_id)));
     assert(segment, 'At least one draft mapped topic is needed for this browser test');
@@ -91,15 +94,44 @@ async function main() {
     assert.equal(exported.publication_authorized, false);
     assert.equal(exported.items[0].asset_id, initialId);
     assert.equal(exported.items[0].sha256, initialVersion.sha256);
+    assert.equal(exported.items[0].draft_segment_id, segment.draft_segment_id);
     pass('Lesson insertion/export preserves topic, version and draft status');
+    const otherContext = snapshot.segments.find(row => row.context && row.draft_segment_id !== segment.draft_segment_id &&
+      row.asset_mappings.some(mapping => eligible.some(asset => asset.asset_id === mapping.asset_id)));
+    if (otherContext) {
+      await page.getByTestId('context-select').selectOption(otherContext.airs_segment_id || otherContext.draft_segment_id);
+      assert.match(await page.locator('.context-heading p').innerText(), new RegExp(`Grade ${otherContext.context.grade}`));
+      const contextIds = otherContext.asset_mappings.filter(mapping => eligible.some(asset => asset.asset_id === mapping.asset_id))
+        .map(mapping => `asset-card-${mapping.asset_id}`).sort();
+      const shownIds = await page.getByTestId('suggestions').locator('[data-testid^="asset-card-"]')
+        .evaluateAll(cards => cards.map(card => card.dataset.testid).sort());
+      assert.deepEqual(shownIds, contextIds);
+      pass('Changing curriculum context shows only eligible models mapped to the active segment');
+    }
     await page.getByTestId('browse-all').click();
-    assert.equal(await page.getByTestId('all-models').locator('[data-testid^="asset-card-"]').count(), eligible.length);
+    const cards = page.getByTestId('all-models').locator('[data-testid^="asset-card-"]');
+    const more = page.getByRole('button', { name: 'Show 12 more', exact: true });
+    assert.equal(await cards.count(), Math.min(12, eligible.length));
+    for (let count = 12; count < eligible.length; count += 12) await more.click();
+    const allIds = await cards.evaluateAll(rows => rows.map(row => row.dataset.testid).sort());
+    assert.deepEqual(allIds, eligible.map(asset => `asset-card-${asset.asset_id}`).sort());
+    const subject = eligible.find(asset => asset.subject)?.subject;
+    if (subject) {
+      await page.getByTestId('subject-filter').selectOption(subject);
+      assert.equal(await cards.count(), eligible.filter(asset => asset.subject === subject).length);
+      await page.getByTestId('subject-filter').selectOption('');
+    }
+    const variant = initialVersion.variant;
+    await page.getByTestId('variant-filter').selectOption(variant);
+    assert.equal(await cards.count(), eligible.filter(asset =>
+      asset.versions.find(version => version.path === asset.delivery_candidate.path)?.variant === variant).length);
+    await page.getByTestId('variant-filter').selectOption('');
     const searchAsset = eligible.at(-1);
     await page.getByTestId('asset-search').fill(searchAsset.asset_id);
     assert.equal(await page.getByTestId('all-models').locator('[data-testid^="asset-card-"]').count(), 1);
     await page.getByTestId('all-models').getByTestId(`asset-card-${searchAsset.asset_id}`).click();
     await waitForModel(searchAsset.versions.find(v => v.path === searchAsset.delivery_candidate.path));
-    pass('Load rest of the models and exact asset search');
+    pass('Full-library pagination, subject and variant filters, and exact asset search');
     const gap = snapshot.segments.find(s => s.asset_mappings.length === 0);
     if (gap) {
       await page.getByTestId('context-select').selectOption(gap.airs_segment_id || gap.draft_segment_id);
@@ -109,7 +141,9 @@ async function main() {
     }
     await page.getByTestId('library-mode').selectOption('published');
     await page.getByTestId('suggestions-empty').waitFor();
-    pass('Unapproved pilot models excluded from published suggestions');
+    await page.getByTestId('browse-all').click();
+    assert.equal(await page.getByTestId('all-models').locator(`[data-testid="asset-card-${searchAsset.asset_id}"]`).count(), 0);
+    pass('Unapproved models excluded from the published view');
     await page.getByTestId('review-tab').click();
     for (const asset of snapshot.assets) {
       await page.getByTestId('review-asset').selectOption(asset.asset_id);
@@ -122,6 +156,15 @@ async function main() {
         const dimensions = await canvas.evaluate(element => ({ width: element.width, height: element.height }));
         assert(dimensions.width > 10 && dimensions.height > 10);
         report.rendered_versions.push({ asset_id: asset.asset_id, path: version.path, sha256: version.sha256, load_status: 'rendered', ...dimensions });
+        const baseline = page.getByTestId('review-baseline');
+        if (await baseline.count() && await baseline.inputValue()) {
+          const baselinePath = await baseline.inputValue();
+          const reference = asset.versions.find(row => row.path === baselinePath);
+          if (reference) {
+            await waitForModel(reference, page.locator('.comparison-grid .model-viewer').nth(1));
+            report.rendered_versions.at(-1).comparison_baseline = reference.path;
+          }
+        }
         const curated = version.curated_review?.visual_review;
         if ((typeof curated === 'object' ? curated?.status : curated) === 'rejected') {
           // Inspect the native option property (the locator control-state helper
@@ -131,6 +174,8 @@ async function main() {
       }
     }
     pass('Every catalog version decodes in WebGL; rejected variants cannot be passed');
+    assert(snapshot.assets.every(asset => asset.versions.length < 2) ||
+      report.rendered_versions.some(version => version.comparison_baseline));
     const rawAsset = eligible.find(a => a.versions.find(v => v.path === a.delivery_candidate.path)?.variant === 'raw');
     if (rawAsset) {
       await page.getByTestId('review-asset').selectOption(rawAsset.asset_id);
