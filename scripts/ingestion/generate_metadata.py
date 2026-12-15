@@ -17,7 +17,7 @@ import os
 
 
 MANAGED = {"raw_file", "delivery_candidate", "other_versions", "versions",
-           "publishable", "status", "technical_metadata", "metadata_issues"}
+           "publishable", "status", "technical_metadata", "metadata_issues", "eligibility"}
 REPORTS = {
     "intake": ("reports/intake-report.json", "assets", "file", "asset_id"),
     "raw_validation": ("reports/gltf-validation/summary.json", "assets", "file", "asset_id"),
@@ -158,6 +158,78 @@ def evidence(entry, aid, live, path, audit_changed=False):
     return {"report_path": source, "recorded_at": timestamp, "identity_check": identity}, "matched"
 
 
+def verified_validation(root, row):
+    """Check immutable evidence and its binding, not editable summary flags alone."""
+    if not row.get("sha256") or not row.get("report_sha256") or not row.get("report"):
+        return None, "legacy_report_unbound"
+    try:
+        report_path = normalized(row["report"])
+        folder = "gltf-validation" if str(row.get("file", "")).startswith("assets/raw/") else "gltf-validation-processed"
+        if not report_path or not report_path.startswith(f"reports/{folder}/evidence/"):
+            return None, "invalid_evidence_path"
+        raw = local_path(root, report_path).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != row["report_sha256"]:
+            return None, "evidence_hash_mismatch"
+        doc = json.loads(raw.decode("utf-8-sig"))
+        binding = doc.get("_airs", {})
+        keys = ("asset_id", "file", "sha256", "bytes", "validator_version", "validation_policy")
+        if not all(binding.get(k) == row.get(k) and row.get(k) is not None for k in keys):
+            return None, "evidence_binding_mismatch"
+        issues = doc["issues"]
+        counts = [issues[k] for k in ("numErrors", "numWarnings", "numInfos", "numHints")]
+        if not all(type(n) is int and n >= 0 for n in counts):
+            return None, "invalid_evidence_counts"
+        grouped = defaultdict(int)
+        for issue in issues["messages"]:
+            grouped[(issue["severity"], issue["code"])] += 1
+        errors, warnings, infos, hints = counts
+        truncated = bool(issues.get("truncated"))
+        return {"errors": errors, "warnings": warnings, "infos": infos, "hints": hints,
+                "truncated": truncated,
+                "status": "failed" if errors else "review" if warnings or truncated else "passed",
+                "issue_counts": [{"severity": sev, "code": code, "count": n}
+                                 for (sev, code), n in grouped.items()]}, None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None, "unreadable_validation_evidence"
+
+
+def review_identity_valid(review):
+    name = review.get("reviewer")
+    if not isinstance(name, str) or not name.strip():
+        return False
+    try:
+        return datetime.fromisoformat(review.get("recorded_at", "").replace("Z", "+00:00")).tzinfo is not None
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+def baseline_evidence(root, aid, record, browser_row, matched):
+    if record["variant"] == "raw":
+        return {"status": "not_applicable"}
+    if not matched or matched.get("identity_check") != "sha256":
+        return {"status": "pending", "reason": "candidate_review_not_hash_bound"}
+    baseline = browser_row.get("baseline")
+    if not isinstance(baseline, dict):
+        return {"status": "pending", "reason": "comparison_missing"}
+    rel = normalized(baseline.get("path"))
+    if not rel or rel == record["path"]:
+        return {"status": "pending", "reason": "invalid_baseline_path"}
+    parts = PurePosixPath(rel).parts
+    if len(parts) < 4 or parts[:1] != ("assets",) or parts[2] != aid or not (
+            parts[1] == "raw" or parts[1] == "processed" and Path(rel).stem.lower().endswith(".repaired")):
+        return {"status": "pending", "reason": "baseline_must_be_same_asset_raw_or_repaired"}
+    try:
+        path = local_path(root, rel)
+        if not path.is_file() or not baseline.get("sha256") or hash_file(path) != baseline["sha256"]:
+            return {"status": "pending", "reason": "baseline_missing_or_changed", "path": rel}
+    except OSError:
+        return {"status": "pending", "reason": "baseline_unreadable", "path": rel}
+    verdict = baseline.get("visualVerdict", "pending")
+    return {"status": "pass" if verdict == "pass" else "fail" if verdict == "fail" else "pending",
+            "identity_check": "sha256", "path": rel, "sha256": baseline["sha256"],
+            "reviewer": browser_row.get("reviewer"), "recorded_at": matched.get("recorded_at")}
+
+
 def curated_versions(seed):
     """Retain human choices and notes, never reuse stale numeric draft metrics."""
     rows = seed.get("other_versions", []) + ([seed["delivery_candidate"]]
@@ -182,6 +254,9 @@ def version_record(root, path, aid, variant, indexes, curated):
     v, why = evidence(val, aid, live, path, audit_changed)
     if v:
         row = val[0]
+        verified, evidence_issue = verified_validation(root, row)
+        if verified:
+            row = {**row, **verified}
         status = row.get("status", "pending")
         if isinstance(row.get("errors"), int) and row["errors"] > 0:
             status = "failed"
@@ -189,7 +264,11 @@ def version_record(root, path, aid, variant, indexes, curated):
             status = "review" if status != "failed" else status
         elif status == "passed" and row.get("errors") != 0:
             status = "pending"
-        record["technical_validation"] = {**v, "status": status,
+        # Old summaries can still be displayed, but cannot satisfy readiness.
+        if evidence_issue and evidence_issue != "legacy_report_unbound":
+            status = "pending"
+        record["technical_validation"] = {**v, "status": status, "evidence_verified": bool(verified),
+            "evidence_issue": evidence_issue, "validator_version": row.get("validator_version"),
             **{k: row.get(k) for k in ("errors", "warnings", "infos", "hints", "truncated", "issue_counts", "report")},
             "extension_validation_limited": any(x.get("code") == "UNSUPPORTED_EXTENSION" for x in row.get("issue_counts", []))}
     else:
@@ -200,14 +279,27 @@ def version_record(root, path, aid, variant, indexes, curated):
         row = qa[0]
         verdict = row.get("visualVerdict", "pending")
         record["browser_qa"] = {**q, "load_status": row.get("loadStatus"), "visual_verdict": verdict,
+            "reviewer": row.get("reviewer"), "sha256": row.get("sha256"),
             "notes": row.get("notes"), "load_and_first_render_ms": row.get("loadAndFirstRenderMs"),
             "approx_fps": row.get("fps"), "draw_calls": row.get("drawCalls"),
             "rendered_triangles": row.get("renderedTriangles"), "viewport": row.get("viewport"),
             "three_revision": row.get("threeRevision")}
     else:
         record["browser_qa"] = {"visual_verdict": "pending", "reason": why}
+        if qa:
+            record["browser_qa"].update(reported_visual_verdict=qa[0].get("visualVerdict"),
+                                       report_path=qa[2], recorded_at=qa[3])
+    record["baseline_comparison"] = baseline_evidence(root, aid, record, qa[0] if qa else {}, q)
     if curated:
         record["curated_review"] = curated
+    technical = record["technical_validation"]
+    browser = record["browser_qa"]
+    record["review_requirements"] = {
+        "technical": technical.get("status") != "passed" or not technical.get("evidence_verified"),
+        "visual": browser.get("visual_verdict") != "pass" or browser.get("identity_check") != "sha256"
+                  or browser.get("load_status") != "rendered" or not review_identity_valid(browser),
+        "baseline": record["baseline_comparison"]["status"] not in ("pass", "not_applicable"),
+    }
     return record
 
 
@@ -221,7 +313,8 @@ def blocked(version):
     if isinstance(review, dict):
         review = review.get("status")
     return (qa.get("visual_verdict") in ("fail", "failed", "rejected") or
-            qa.get("load_status") in ("failed", "error") or review in ("fail", "failed", "rejected"))
+            qa.get("load_status") in ("failed", "error") or review in ("fail", "failed", "rejected") or
+            version.get("baseline_comparison", {}).get("status") == "fail")
 
 
 def select_candidate(seed, versions):
@@ -230,11 +323,13 @@ def select_candidate(seed, versions):
     if preferred:
         match = next((x for x in versions if x["path"] == preferred), None)
         if match and not blocked(match):
-            return {"path": preferred, "selection_reason": "curated_candidate", "variant": match["variant"]}
+            return {"path": preferred, "selection_reason": "curated_candidate", "variant": match["variant"],
+                    "sha256": match["sha256"], "bytes": match["bytes"]}
         return {"path": None, "selection_reason": "curated_candidate_missing_or_failed", "requested_path": preferred}
     raw = [x for x in versions if x["variant"] == "raw"]
     if len(raw) == 1 and not blocked(raw[0]):
-        return {"path": raw[0]["path"], "variant": "raw", "selection_reason": "sole_raw_provisional"}
+        return {"path": raw[0]["path"], "variant": "raw", "selection_reason": "sole_raw_provisional",
+                "sha256": raw[0]["sha256"], "bytes": raw[0]["bytes"]}
     return {"path": None, "selection_reason": "manual_version_selection_required"}
 
 
@@ -250,11 +345,39 @@ def discover(root):
             if not path.is_file() or path.suffix.lower() != ".glb":
                 continue
             parts = path.relative_to(folder).parts
-            if len(parts) < 2 or not path.resolve().is_relative_to(root):
+            if len(parts) < 2 or path.is_symlink() or not path.resolve().is_relative_to(folder.resolve()) or not folder.resolve().is_relative_to(root):
                 issues.append(f"Skipped unorganized or external file: {path.relative_to(root)}")
                 continue
             result[parts[0]].append((variant, path))
     return result, issues
+
+
+def eligibility(item):
+    """Local checklist only. A separate publish operation must authorize release."""
+    selected = next((v for v in item["versions"] if v["path"] == item["delivery_candidate"].get("path")), None)
+    blockers = []
+    if not selected:
+        blockers.append("delivery_candidate_missing_or_rejected")
+    else:
+        if blocked(selected):
+            blockers.append("delivery_candidate_rejected")
+        blockers.extend(f"{name}_review_required" for name, pending in selected["review_requirements"].items() if pending)
+    raw = [v for v in item["versions"] if v["variant"] == "raw"]
+    if len(raw) != 1:
+        blockers.append("exactly_one_raw_baseline_required")
+    if any(v.get("duplicate_asset_ids") for v in raw):
+        blockers.append("duplicate_source_requires_review")
+    science = item.get("scientific_review")
+    if not (isinstance(science, dict) and science.get("status") == "approved" and selected
+            and science.get("sha256") == selected["sha256"] and science.get("reviewer") and science.get("reviewed_at")):
+        blockers.append("scientific_review_required")
+    if not (item.get("license_status") == "verified" and item.get("commercial_use_approved") is True
+            and all(item.get(k) for k in ("source_url", "creator", "license_url", "attribution"))):
+        blockers.append("source_and_license_verification_required")
+    return {"ready_for_publication": not blockers, "blockers": blockers,
+            "selected_path": selected["path"] if selected else None,
+            "selected_sha256": selected["sha256"] if selected else None,
+            "note": "Readiness is a local review checklist, not publication authorization."}
 
 
 def generate(root, catalog_path, qa_path):
@@ -319,11 +442,12 @@ def generate(root, catalog_path, qa_path):
             if v["variant"] == "raw" and len(hashes[v["sha256"]]) > 1:
                 v["duplicate_asset_ids"] = sorted(hashes[v["sha256"]] - {a["asset_id"]})
                 a["metadata_issues"].append("Duplicate raw file detected across assets")
+        a["eligibility"] = eligibility(a)
     out = {k: v for k, v in seed.items() if k not in ("assets", "scope", "evidence", "generated_at")}
-    out.update(generator_schema_version=1, generated_at=datetime.now(timezone.utc).isoformat(),
+    out.update(generator_schema_version=2, generated_at=datetime.now(timezone.utc).isoformat(),
                scope="Local draft. Batch context is not automatically assigned to newly discovered assets. No publication authorization.",
                input_catalog=catalog_path, report_warnings=issues,
-               evidence_note="Legacy validation and browser reports may match by path or path and size, not by hash. Timestamp checks are best effort. Human approvals remain separate. Metrics describe local measurements; GLB inspection does not decode geometry.",
+               evidence_note="Legacy reports are displayed as historical evidence but cannot satisfy readiness. Current technical evidence must match the GLB and immutable report hashes; visual and baseline reviews must match current hashes. Human approvals remain separate. Metrics describe local measurements; GLB inspection does not decode geometry.",
                assets=assets)
     return out
 

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog": "metadata/batch-001.catalog.draft.json",
+  "generated_catalog": "metadata/catalog.generated.json",
+  "curriculum_mappings": "metadata/batch-001.curriculum-mappings.draft.json",
+  "browser_qa_report": "reports/browser-qa-report.json",
+  "processing": {
+    "size_warning_mb": 5,
+    "triangle_warning": 100000
+  }
+}

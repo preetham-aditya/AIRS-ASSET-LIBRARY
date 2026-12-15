@@ -1,4 +1,5 @@
 """Targeted zero-normal repair for static, uncompressed glTF 2.0 GLBs.
+Only repairs normals supported by non-degenerate incident surface geometry.
 No third-party Python dependencies. Never overwrites source or output files.
 """
 import argparse
@@ -38,8 +39,10 @@ def read_glb(raw):
 
 
 def accessor(doc, binary, index, type_, components):
+    require(type(index) is int and 0 <= index < len(doc.get('accessors', [])), 'Invalid accessor index')
     a = doc['accessors'][index]
     require(a['type'] == type_ and a['componentType'] in components and not a.get('normalized') and 'sparse' not in a, f'Unsupported accessor {index}')
+    require(type(a.get('bufferView')) is int and 0 <= a['bufferView'] < len(doc.get('bufferViews', [])), 'Invalid buffer view index')
     v = doc['bufferViews'][a['bufferView']]
     require(v['buffer'] == 0, 'External buffer not supported')
     fmt = {5121:'B', 5123:'H', 5125:'I', 5126:'f'}[a['componentType']]
@@ -63,6 +66,39 @@ def cross(a,b,c):
     return (y*w-z*v, z*u-x*w, x*v-y*u)
 
 
+def exclusive_normal_storage(doc, normal_index, starts, width):
+    """Refuse aliases: writing a normal must not change another attribute."""
+    scalar_bytes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
+    components = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+    for index, a in enumerate(doc['accessors']):
+        if index == normal_index or 'bufferView' not in a:
+            continue
+        view = doc['bufferViews'][a['bufferView']]
+        start = view.get('byteOffset', 0) + a.get('byteOffset', 0)
+        if a['type'] in components:
+            size = components[a['type']] * scalar_bytes[a['componentType']]
+        elif a['type'] in ('MAT2', 'MAT3', 'MAT4'):
+            dimension = int(a['type'][-1])
+            column_bytes = dimension * scalar_bytes[a['componentType']]
+            size = dimension * ((column_bytes + 3) // 4 * 4)
+        else:
+            raise ValueError('Unsupported accessor layout; manual review needed')
+        stride, count = view.get('byteStride', size), a['count']
+        require(stride >= size and count >= 0, 'Invalid accessor layout')
+        for position in starts:
+            first = max(0, (position - start - size) // stride + 1)
+            last = min(count, (position + width - start + stride - 1) // stride)
+            require(first >= last, 'Normal bytes alias another accessor; manual review needed')
+    protected_views = [image['bufferView'] for image in doc.get('images', []) if 'bufferView' in image]
+    protected_views += [part['bufferView'] for a in doc['accessors'] if 'sparse' in a
+                        for part in (a['sparse']['indices'], a['sparse']['values'])]
+    for index in protected_views:
+        view = doc['bufferViews'][index]
+        begin, end = view.get('byteOffset', 0), view.get('byteOffset', 0) + view['byteLength']
+        require(not any(position < end and position + width > begin for position in starts),
+                'Normal bytes alias image or sparse data; manual review needed')
+
+
 def repair(raw):
     doc, binary, original_json = read_glb(raw)
     primitives = [(mi, pi, p) for mi,m in enumerate(doc.get('meshes',[])) for pi,p in enumerate(m['primitives'])]
@@ -81,6 +117,7 @@ def repair(raw):
             continue
         require(uses[ni] == 1, 'Shared normal accessor; manual review needed')
         require(prim.get('mode',4) == 4 and not prim.get('targets'), 'Only static triangle-list primitives supported')
+        exclusive_normal_storage(doc, ni, [start + j * stride for j in bad], packer.size)
         _, _, _, _, pos = accessor(doc,binary,attrs['POSITION'],'VEC3',{5126})
         require(len(pos) == len(normals) and all(all(math.isfinite(x) for x in v) for v in pos), 'Invalid positions or count mismatch')
         if 'indices' in prim:
@@ -106,27 +143,15 @@ def repair(raw):
                     sums[j][axis] += face[axis]
                 if j not in largest or length > largest[j][0]:
                     largest[j] = (length,face)
-        # A duplicated vertex may have a valid normal at exactly the same position.
-        missing_positions = {pos[j] for j in bad if j not in largest}
-        coincident = {}
-        for j,n in enumerate(normals):
-            if j not in bad and pos[j] in missing_positions:
-                u = unit(n)
-                if u is not None:
-                    coincident.setdefault(pos[j],u)
         methods = Counter()
         for j in sorted(bad):
-            if j in largest:
-                n = unit(sums[j]) or unit(largest[j][1])
-                method = 'geometry'
-            elif pos[j] in coincident:
-                n = coincident[pos[j]]
-                method = 'coincident_vertex'
-            else:
-                # This vertex has no nonzero-area incident face. The direction
-                # is undefined and has no visible surface to illuminate.
-                n = (0.0,0.0,1.0)
-                method = 'degenerate_or_unreferenced_fallback'
+            # A zero normal on an isolated/degenerate vertex has no uniquely
+            # supported replacement. Do not invent a direction to make a
+            # validator go green; leave the model for manual review instead.
+            n = unit(sums[j])
+            require(j in largest and n is not None,
+                    f'Normal {ni}:{j} has degenerate or ambiguous incident geometry; manual review needed')
+            method = 'geometry'
             packer.pack_into(binary,start+j*stride,*n)
             normals[j] = packer.unpack_from(binary,start+j*stride)
             methods[method] += 1
@@ -146,8 +171,9 @@ def repair(raw):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('input',nargs='?',type=Path,default=ROOT/'assets/raw/AIRS-0001/Human Brain.glb')
-    parser.add_argument('output',nargs='?',type=Path,default=ROOT/'assets/processed/AIRS-0001/Human Brain.repaired.glb')
+    parser.add_argument('input',type=Path,help='Source GLB; never modified')
+    parser.add_argument('output',type=Path,help='New candidate GLB; existing files are never replaced')
+    parser.add_argument('--report',type=Path,help='Optional new report path')
     args=parser.parse_args()
     require(args.input.resolve()!=args.output.resolve(), 'Input and output must differ')
     require(not args.output.exists(), 'Output already exists. Use a new output path to preserve prior work.')
@@ -155,7 +181,7 @@ def main():
     output,details=repair(raw)
     report={'source':str(args.input),'output':str(args.output),'source_sha256':hashlib.sha256(raw).hexdigest(),'output_sha256':hashlib.sha256(output).hexdigest(),'affected_primitives':len(details),'repaired_zero_normals':sum(d['repaired'] for d in details),'fallback_count':sum(d['methods'].get('degenerate_or_unreferenced_fallback',0) for d in details),'details':details,'status':'pending_gltf_validation_and_visual_review'}
     args.output.parent.mkdir(parents=True,exist_ok=True)
-    report_path=ROOT/'reports/normal-repair'/ (args.output.name+'.json')
+    report_path=args.report or ROOT/'reports/normal-repair'/ (args.output.name+'.json')
     require(not report_path.exists(),'Repair report already exists. Use a new output filename.')
     report_path.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('xb') as f:

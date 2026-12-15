@@ -1,5 +1,6 @@
 """Run: python -m unittest discover -s tests -p test_generate_metadata.py -v"""
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,20 @@ class MetadataTests(unittest.TestCase):
 
     def build(self):
         return gm.generate(self.root, self.catalog, self.qa)
+
+    def validation(self, rel, asset_id='X'):
+        file = self.root / rel
+        binding = {'asset_id': asset_id, 'file': rel, 'sha256': gm.hash_file(file), 'bytes': file.stat().st_size,
+                   'validator_version': 'test-validator', 'validation_policy': 'test-policy'}
+        directory = 'gltf-validation' if '/raw/' in rel else 'gltf-validation-processed'
+        report_rel = f'reports/{directory}/evidence/test.report.json'
+        self.write(report_rel, {'_airs': binding, 'issues': {'numErrors': 0, 'numWarnings': 0, 'numInfos': 0,
+                   'numHints': 0, 'truncated': False, 'messages': []}})
+        row = {**binding, 'report': report_rel, 'report_sha256': gm.hash_file(self.root / report_rel),
+               'status': 'passed', 'errors': 0, 'warnings': 0, 'issue_counts': []}
+        destination = 'reports/gltf-validation/summary.json' if '/raw/' in rel else 'reports/gltf-validation-processed/summary.json'
+        self.write(destination, {'assets': [row]})
+        return row
 
     def test_new_asset_and_missing_reports(self):
         p = self.glb('assets/raw/OTHER-99/volcano.glb')
@@ -124,6 +139,80 @@ class MetadataTests(unittest.TestCase):
         a=self.build()['assets'][0]
         self.assertTrue(a['versions'][0]['inspection_errors'])
         self.assertIsNone(a['delivery_candidate']['path'])
+
+    def test_legacy_visual_pass_does_not_clear_review_requirement(self):
+        rel = 'assets/raw/X/M.glb'
+        p = self.glb(rel)
+        self.validation(rel)
+        self.write(self.qa, {'records': [{'id': 'X', 'path': rel, 'fileBytes': p.stat().st_size,
+                    'loadStatus': 'rendered', 'visualVerdict': 'pass', 'reviewer': 'Reviewer'}]})
+        asset = self.build()['assets'][0]
+        self.assertEqual(asset['versions'][0]['browser_qa']['visual_verdict'], 'pass')
+        self.assertTrue(asset['versions'][0]['review_requirements']['visual'])
+        self.assertIn('visual_review_required', asset['eligibility']['blockers'])
+
+    def test_hash_bound_visual_and_baseline_are_version_specific(self):
+        raw = 'assets/raw/X/M.glb'
+        processed = 'assets/processed/X/M.optimized.glb'
+        baseline = self.glb(raw)
+        candidate = self.glb(processed, 'new')
+        self.validation(processed)
+        self.write(self.catalog, {'assets': [{'asset_id': 'X', 'delivery_candidate': {'path': processed}}]})
+        self.write(self.qa, {'records': [{'id': 'X', 'path': processed, 'sha256': gm.hash_file(candidate),
+                    'fileBytes': candidate.stat().st_size, 'loadStatus': 'rendered', 'visualVerdict': 'pass',
+                    'reviewer': 'Reviewer', 'recordedAt': '2026-12-15T10:00:00Z',
+                    'baseline': {'path': raw, 'sha256': gm.hash_file(baseline), 'visualVerdict': 'pass'}}]})
+        version = next(v for v in self.build()['assets'][0]['versions'] if v['path'] == processed)
+        self.assertEqual(version['baseline_comparison']['status'], 'pass')
+        self.assertFalse(version['review_requirements']['technical'])
+        self.assertFalse(version['review_requirements']['visual'])
+        self.assertFalse(version['review_requirements']['baseline'])
+        self.glb(raw, 'modified-baseline')
+        version = next(v for v in self.build()['assets'][0]['versions'] if v['path'] == processed)
+        self.assertTrue(version['review_requirements']['baseline'])
+        self.assertEqual(version['baseline_comparison']['reason'], 'baseline_missing_or_changed')
+
+    def test_tampered_evidence_and_copied_report_are_not_verified(self):
+        rel = 'assets/raw/X/M.glb'
+        self.glb(rel)
+        row = self.validation(rel)
+        self.assertTrue(self.build()['assets'][0]['versions'][0]['technical_validation']['evidence_verified'])
+        report = json.loads((self.root / row['report']).read_text())
+        report['_airs']['asset_id'] = 'OTHER'
+        self.write(row['report'], report)
+        version = self.build()['assets'][0]['versions'][0]
+        self.assertEqual(version['technical_validation']['evidence_issue'], 'evidence_hash_mismatch')
+        row['report_sha256'] = gm.hash_file(self.root / row['report'])
+        self.write('reports/gltf-validation/summary.json', {'assets': [row]})
+        version = self.build()['assets'][0]['versions'][0]
+        self.assertEqual(version['technical_validation']['evidence_issue'], 'evidence_binding_mismatch')
+        self.assertTrue(version['review_requirements']['technical'])
+
+    def test_hash_bound_review_still_requires_named_reviewer(self):
+        rel = 'assets/raw/X/M.glb'
+        p = self.glb(rel)
+        self.write(self.qa, {'records': [{'id': 'X', 'path': rel, 'sha256': gm.hash_file(p),
+                    'fileBytes': p.stat().st_size, 'loadStatus': 'rendered', 'visualVerdict': 'pass'}]})
+        self.assertTrue(self.build()['assets'][0]['versions'][0]['review_requirements']['visual'])
+
+    def test_changed_candidate_never_inherits_visual_pass(self):
+        rel = 'assets/raw/X/M.glb'
+        p = self.glb(rel)
+        self.write(self.qa, {'records': [{'id': 'X', 'path': rel, 'sha256': gm.hash_file(p),
+                    'fileBytes': p.stat().st_size, 'loadStatus': 'rendered', 'visualVerdict': 'pass', 'reviewer': 'Reviewer'}]})
+        self.glb(rel, 'mesh-changed')
+        version = self.build()['assets'][0]['versions'][0]
+        self.assertEqual(version['browser_qa']['reason'], 'hash_mismatch')
+        self.assertEqual(version['browser_qa']['reported_visual_verdict'], 'pass')
+        self.assertTrue(version['review_requirements']['visual'])
+
+    def test_explicit_rejection_is_not_cleared_by_later_browser_pass(self):
+        rel = 'assets/raw/X/M.glb'
+        p = self.glb(rel)
+        self.write(self.catalog, {'assets': [{'asset_id': 'X', 'delivery_candidate': {'path': rel, 'visual_review': 'rejected'}}]})
+        self.write(self.qa, {'records': [{'id': 'X', 'path': rel, 'sha256': gm.hash_file(p),
+                    'fileBytes': p.stat().st_size, 'loadStatus': 'rendered', 'visualVerdict': 'pass', 'reviewer': 'Reviewer'}]})
+        self.assertIsNone(self.build()['assets'][0]['delivery_candidate']['path'])
 
 if __name__ == '__main__':
     unittest.main()
