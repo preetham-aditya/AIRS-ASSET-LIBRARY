@@ -1243,7 +1243,15 @@
         "publisher_observation_date": "2026-12-15",
         "publisher_checksum_matched": false,
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0022/placenta.zero-area-6cc1142de489.repaired.glb",
+          "sha256": "7e01739b4cb5d296ab185fb3f8d1c9d5f9a666d3f73b9fe8c785bf038b9bad64",
+          "visual_review": "pending",
+          "notes": "Removed four zero-area triangles and their four invalid vertices from one umbilical-artery primitive. All remaining triangle attributes and decoded scene bounds match the original. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0023",
@@ -1448,7 +1456,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0026/electric-motor.tangents-fb7316175893.repaired.glb",
+          "sha256": "75e1351d93271c4abdaee259a95e38d5f60bc5e735696d300f81e84ccbd20bfe",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0027",
@@ -1701,7 +1717,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0031/ph-meter.tangents-16375be48cab.repaired.glb",
+          "sha256": "a97dac2472c093a37682e904f699a370f160e6bd8992d02bfa1b841b42279b96",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0032",
@@ -1752,7 +1776,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0032/platonic-solids.tangents-8c2d889931b9.repaired.glb",
+          "sha256": "5bd091a681c693b38941fd8ce132b735961e01d7dda93cb10a7b206f4d509322",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0033",
@@ -1803,7 +1835,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0033/xyz-axis.tangents-a862c80ebb83.repaired.glb",
+          "sha256": "5675fae91fdcd4e3f6a17e8f47cc14c621edc1a025aad9e44141e7587050e7f8",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0034",
@@ -1854,7 +1894,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0034/cone-model.tangents-bb800d2e70bf.repaired.glb",
+          "sha256": "3526b51e4e1238a1d927e88c96ae2f3144f143679fcc49aea3589b16ec213748",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0035",
@@ -1905,7 +1953,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0035/hexagonal-prism.tangents-0d368512decb.repaired.glb",
+          "sha256": "55627565c2b8cb1ff3f6fb0ab67b6ff292a117a4cae86ea6ad9a9963b2e1f391",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0036",
@@ -1958,7 +2014,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0036/earth-layers.tangents-ac832d42ae31.repaired.glb",
+          "sha256": "29e3840a7c1b5cc6d2a90874c88ad0d12baba1ec9a11706900bacdf7a9531dee",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0037",
@@ -2327,7 +2391,15 @@
         "publisher_checksum_matched": true,
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0043/hard-drive.tangents-446d2dd27789.repaired.glb",
+          "sha256": "58112f5656511d67f76f944cb8c8570953fb8de2a4e0c7028f097ea851c8dc0f",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     }
   ],
   "draft_revision": 1,
