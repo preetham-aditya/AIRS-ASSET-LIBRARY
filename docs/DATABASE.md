@@ -31,7 +31,7 @@ erDiagram
 
 The selected version is a pointer to one immutable version. Smaller files and names containing `optimized` do not change this pointer. A new provenance snapshot also needs a new licence decision. This prevents an approval for one file or source from silently carrying over to another.
 
-Indexes cover asset search text, tags, version lookups, the latest review per check, curriculum filters, and segment-to-asset lookups. `recommend_models()` receives an **exact AIRS segment ID** and orders approved primary mappings before supporting mappings. An unmapped segment returns no suggestions. `list_models()` supplies searchable, paginated access to the approved catalogue for “Load rest of the models”. No embeddings, external AI calls or vector database are involved.
+Indexes cover asset search text, tags, version lookups, recent review decisions, curriculum filters and segment-to-asset lookups. The teacher adapter uses `recommend_lesson_models()`, `list_lesson_models()` and `get_lesson_delivery()`. Each takes the AIRS segment ID resolved by the host from an authorized lesson. The exact segment supplies the curriculum and subject. Browsing joins approved mappings across grades within that curriculum and subject before search, count and pagination. The adapter can pass the IDs already shown as recommendations to exclude them from browsing. A missing subject or segment produces no results. The existing base queries remain available for the prepared registry's legacy callers.
 
 ## Publication and access rules
 
@@ -63,7 +63,7 @@ npm.cmd --prefix database test
 python -m unittest discover -s tests -p "test_storage_sync.py" -v
 ```
 
-The database suite uses PGlite, a PostgreSQL engine running locally, with minimal `auth.users`, `auth.uid()` and Storage-table stubs. It executes both migrations and exercises real SQL roles/RLS: teacher/admin/nonmember access, publication gates, evidence immutability, source withdrawal, latest failed reviews, baseline requirements, exact segment matching and broad-policy resistance. Separate adapter tests check user-token signing and denied lookups. Storage tests mock HTTP to check dry-run behaviour, hashes, rejected files, path containment and idempotence.
+The database suite uses PGlite with local Auth and Storage stubs. It executes all three prepared migrations and exercises teacher, admin and nonmember roles, publication gates, evidence immutability, withdrawal, baseline requirements, scope before pagination and broad-policy resistance. Separate adapter tests check scoped lookups and user-token signing. Storage tests exercise dry-run behavior, hashes, rejected files, path containment and idempotence.
 
 These tests do **not** verify a hosted Supabase project's Auth service, Storage HTTP API, API schema exposure, network reliability or the real AIRS membership rules. Run integration checks against a disposable Supabase development project before connecting production. PGlite is a development test dependency only; it is not a proposed production database.
 
@@ -101,7 +101,7 @@ No filename renaming or model conversion takes place. Files with the same bytes 
 
 This section is for the later integration step. The delivered local workflow does not require it.
 
-1. Review the two migrations against the actual AIRS schema and authorisation requirements. Apply `001_asset_library.sql` followed by `002_private_storage.sql` in a development project. Each is a one-time migration, not a repeatedly rerun setup script. The Storage migration refuses an existing public bucket with the same name.
+1. Review `001_asset_library.sql`, `002_private_storage.sql` and `003_lesson_subject_scope.sql` against the real AIRS identity and curriculum schema before any isolated integration. These one-time migrations are ordered by filename.
 2. Expose **only `airs_asset_library`** through the Supabase Data API. Keep `airs_asset_private` unexposed. Custom schemas need explicit API exposure in addition to SQL grants. [Supabase custom schemas](https://supabase.com/docs/guides/api/using-custom-schemas)
 3. Provision known Supabase user IDs in `airs_asset_private.memberships` through the database owner or the trusted AIRS admin backend. Do not expose membership assignment to ordinary signed-in users. Replace this adapter with existing AIRS membership logic before production rollout.
 4. Supply `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to the controlled ingestion process. A legacy `SUPABASE_SERVICE_ROLE_KEY` is also accepted. The Python tool reads environment variables; it does not load a `.env` file automatically or write credentials into its report. Neither key belongs in a `NEXT_PUBLIC_*` variable.
@@ -148,10 +148,20 @@ const assets = createTeacherAssetClient({
 });
 
 const suggestions = await assets.recommend(activeAirsSegmentId);
-const cataloguePage = await assets.list({ query: searchText, limit: 24, offset: 0 });
-const model = await assets.signedDelivery(chosenAssetId); // current approved version only
+const cataloguePage = await assets.list({
+  segmentId: activeAirsSegmentId,
+  query: searchText,
+  excludeAssetIds: suggestions.map((row) => row.asset_id),
+  limit: 24,
+  offset: 0,
+});
+const model = await assets.signedDelivery(chosenAssetId, activeAirsSegmentId);
 ```
 
-Pass the returned `signedUrl` to the 3D loader and preserve the returned asset ID, version ID, SHA and attribution in the lesson insertion payload. Save the version identity, not the expiring URL. On a later lesson open, resolve delivery again according to the product's reviewed-version policy. The local app's exported lesson selection is an integration payload; it is not a write to the live AIRS lesson database.
+Use the signed URL to load the model. At lesson save, recheck the user's lesson access, the exact approved topic mapping and the chosen version ID and checksum. Persist the asset ID, immutable version UUID, SHA-256 and attribution. On a later lesson open, the host needs an attachment resolver that checks student access to that lesson, authorizes the attached version and issues a fresh short-lived URL. The current adapter previews the currently selected eligible version and assumes the host has already authorized the lesson. Existing membership and Storage policies protect the registry. Before exposing the schema externally, AIRS must decide how its gateway or grants will restrict direct access to legacy queries and bind attachments to school and lesson permissions.
+
+The planned entry point is **Morpheus → Lessons → New Lesson → Generate and approve lesson → Saved topic → Add Content → 3D Visualization → Create visualization dialog**. Place **3D Asset Library** in the bottom-left footer before Cancel and Generate. Inherit subject context from the authorized lesson. Keep the existing AI visualization generator independent.
+
+For larger catalogs, inspect the subject join with real query plans. An expression index on normalized curriculum and subject for approved segments may help, alongside the existing segment-to-asset index. The prepared query migration adds no indexes.
 
 The adapter verifies the database-returned path against the asset/hash identity and refuses arbitrary file paths, service tokens, secret API keys and unexpected signed-URL origins. Supabase still performs token validation and RLS. The actual AIRS session acquisition, school permissions and lesson-save action must be connected in its repository; this package does not invent them.

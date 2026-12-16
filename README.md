@@ -2,7 +2,7 @@
 
 A curriculum-aware 3D asset library with a Next.js teacher workspace, a model review workflow, repeatable ingestion, and prepared PostgreSQL/Supabase integration.
 
-**Local use requires no cloud account, AI API key or paid service.** The five supplied pilot assets remain unpublished until their evidence and approvals are complete. All original and previously processed GLBs are preserved.
+**Local use requires no cloud account, AI API key or paid service.** The bundled models remain unpublished while evidence and approvals are pending.
 
 ## Windows quick start
 
@@ -15,8 +15,7 @@ Equivalent PowerShell commands, from the extracted project root:
 
 ```powershell
 python scripts/project.py setup
-python scripts/project.py ingest
-npm.cmd run dev
+python scripts/project.py launch
 ```
 
 If your installation uses the Windows Python launcher, replace `python` with `py -3`. `npm.cmd` avoids changing PowerShell execution policy. Stop with Ctrl+C. The app binds to the local computer.
@@ -32,9 +31,9 @@ This remains the local filesystem adapter. Production authentication, lesson-edi
 
 ## Teacher workflow
 
-Choose a topic segment. Primary mappings appear before supporting mappings, each with a relevance reason. An explicitly unmapped segment displays a coverage gap. Free-text topics in draft mode can match titles and concept tags without AI calls.
+Choose a topic segment to establish the curriculum and subject. Primary mappings appear before supporting mappings, each with a relevance reason. An explicitly unmapped segment displays a coverage gap. For a custom Draft topic, choose its subject before searching titles and concept tags.
 
-Choose **Load rest of the models** to browse, search and filter the full eligible draft library. Preview, rotate and zoom a model, add its selected version to the lesson, and export the selection. The payload carries an asset ID, version path, checksum and topic context. This is the integration boundary for the AIRS lesson editor; it does not write to production lessons.
+Choose **Load rest of the models** to browse, search and filter the remaining eligible models mapped to the active subject. Preview, rotate and zoom a model, add its selected version to the lesson, and export the selection. The local payload carries an asset ID, version path, checksum, subject and topic context.
 
 The supplied models are clearly labelled unpublished. The published view is empty because source/licensing and scientific approvals are pending. That is the expected result.
 

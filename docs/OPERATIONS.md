@@ -4,7 +4,7 @@
 
 Check `git status`, start or continue a feature branch, and run relevant tests before committing. Use `python scripts/project.py check` for application/integration changes. This runs tests, types and a build; it does not upload assets or deploy anything.
 
-For model/metadata changes, run `python scripts/ingestion/ingest.py` and read `reports/ingestion-summary.json`. Generated reports and GLBs are excluded from ordinary Git history. Retain originals and their evidence in your approved asset backup/storage process.
+For model or metadata changes, run `python scripts/ingestion/ingest.py` and read `reports/ingestion-summary.json`. The strict ingestion command reports unresolved intake as an unsuccessful run. For interactive use, run `start.bat` or `python scripts/project.py launch`. The launcher starts after successful catalog generation even if individual assets are held, and stops on configuration, catalog, dependency or process failures. Generated reports and GLBs stay in the local asset backup.
 
 ## Authoritative inputs
 
@@ -22,13 +22,16 @@ Keep the acquisition manifest and its `downloads/` folder together. Use the exis
 
 ```powershell
 $batch = 'C:\ai-ready-school\asset-intake\BATCH-003'
-python scripts/ingestion/import_batch.py $batch --dry-run
-python scripts/ingestion/import_batch.py $batch
+$evidence = 'metadata/source-evidence/BATCH-003/source-evidence-index.json'
+python scripts/ingestion/import_batch.py $batch --source-observations $evidence --dry-run
+python scripts/ingestion/import_batch.py $batch --source-observations $evidence
 python scripts/ingestion/ingest.py
 python scripts/project.py check
 ```
 
-The importer also accepts an explicit manifest path. It emits JSON and exits with code 2 when unresolved items remain after eligible records are processed. Review unmatched files, missing metadata, ambiguities and duplicates before curating mappings. An interrupted copy can be retried with the same manifest and source observations. If a crash leaves a `.import.lock` beside the curated catalog, remove that lock only after confirming no importer is running. Publication requires the existing separate review and approval workflow.
+The importer normalizes matching in memory against evidence keyed by an exact listing URL. An exact publisher SHA-256 can fill a missing manifest checksum when publisher and captured local evidence agree. The same canonical command also reports recorded batch deferrals. Keep the original manifest, evidence and download bytes together. The importer accepts either an intake directory or an explicit manifest path. It emits JSON and exits with code 2 for unresolved matches, invalid or unmatched GLBs, or unexpected sidecars. Its report lists each group. An interrupted copy can be retried with the same manifest and observations. If a crash leaves a `.import.lock` beside the curated catalog, remove that lock only after confirming no importer is running.
+
+Run `npm.cmd run report:coverage --prefix apps/web` to regenerate the local JSON coverage report for every configured topic. It reports direct recommendations and remaining subject inventory independently for both workspace modes.
 
 | Result | Meaning | Next action |
 | --- | --- | --- |

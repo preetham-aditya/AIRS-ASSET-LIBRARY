@@ -7,8 +7,8 @@ This app is the local teacher selection and visual review interface. It uses Nex
 From the library root:
 
 ```powershell
-npm.cmd ci --prefix apps/web
-npm.cmd run dev --prefix apps/web
+python scripts/project.py setup
+python scripts/project.py launch
 ```
 
 Open <http://127.0.0.1:3000>. For a production build of the local workspace, use `npm.cmd run build --prefix apps/web`, then `npm.cmd start --prefix apps/web`. The checked-in scripts bind to loopback. `AIRS_LIBRARY_ROOT` can point to a different local library folder; it is a server environment variable, never a browser value.
@@ -18,9 +18,9 @@ The development, build and start scripts use a portable Node launcher that disab
 ## Teacher workflow
 
 1. Select an active topic segment. A known segment uses its explicit asset mappings. An empty mapping is shown as a curriculum gap, even when another model shares words with the chapter.
-2. When describing a new topic, title and concept-tag matching offers an explainable local fallback. It does not use embeddings, AI calls or paid services.
+2. When describing a new Draft topic, choose a subject. Title and concept-tag matching searches that subject's explicit curriculum mappings.
 3. Preview a suggested model. The camera controls work with mouse, touch and keyboard focus; the model geometry is not modified.
-4. Choose **Load rest of the models** to search all eligible candidates and filter by subject or variant.
+4. Choose **Load rest of the models** to search and filter the remaining eligible candidates for the active subject. Eligible cross-grade mappings remain available.
 5. Add a model to the lesson plan. The selection retains the topic, model ID, selected version and SHA-256.
 6. Export the selection. The server rechecks the current candidate and file hash, then saves a JSON copy in `reports/lesson-selections/` and downloads the same payload.
 
@@ -40,8 +40,10 @@ Visual review does not certify scientific accuracy, license compliance or device
 
 | Route | Purpose |
 | --- | --- |
-| `GET /api/library` | Current catalog, scoped curriculum context, mappings and review state. Responses are not cached. |
-| `GET /api/model?asset_id=…&path=…&sha256=…` | Exact known local GLB bytes. Rejects stale hashes, external model references, traversal and linked files outside the library. |
+| `GET /api/library?view=context` | Curriculum topic and subject options, also returned by the bare route. |
+| `GET /api/library?view=discovery` | Requires `mode` and an exact `segment_id` or custom `subject`. Accepts optional `topic_text`; returns scoped suggestions and remaining eligible assets. |
+| `GET /api/library?view=review` | The trusted local review workspace's complete catalog and review state. |
+| `GET /api/model` | Exact GLB bytes for `asset_id`, `path` and `sha256`. Teacher previews require `mode` and subject context. Local administrative inspection uses `view=review`. |
 | `POST /api/reviews` | Persist a human visual review and checksum-bound baseline. Requires same-origin localhost JSON. |
 | `POST /api/selections` | Revalidate and export a lesson selection. Requires same-origin localhost JSON. |
 
@@ -53,6 +55,7 @@ The app is a loopback-only workspace, with no public authentication layer. Do no
 npm.cmd test --prefix apps/web
 npm.cmd run typecheck --prefix apps/web
 npm.cmd run build --prefix apps/web
+npm.cmd run report:coverage --prefix apps/web
 ```
 
 Tests use synthetic models and temporary folders. They cover topic ranking and gaps, stale evidence, variant rejection, context inheritance, review history, baseline checks, path and origin boundaries, and publication constraints. They never write a visual approval for the real pilot models.
