@@ -132,12 +132,30 @@ def build_manifest(root, catalog=None, *, include_drafts=False, all_versions=Fal
         versions = asset.get("versions", [])
         if not isinstance(versions, list):
             raise ValueError(f"{aid}: versions must be an array")
-        candidate = asset.get("delivery_candidate") or {}
+        candidate = asset.get("delivery_candidate")
+        if not isinstance(candidate, dict):
+            manifest["skipped"].append({"asset_id": aid, "reason": "missing or malformed selected candidate"})
+            continue
+        if not candidate.get("path"):
+            manifest["skipped"].append({"asset_id": aid, "reason": "no selected candidate"})
+            continue
         matches = [v for v in versions if v.get("path") == candidate.get("path")]
         if len(matches) != 1 or rejected(matches[0]):
             manifest["skipped"].append({"asset_id": aid, "reason": "missing, ambiguous or rejected selected candidate"})
             continue
         selected = matches[0]
+        if (not isinstance(candidate.get("sha256"), str) or not HASH.fullmatch(candidate["sha256"])
+                or candidate["sha256"] != selected.get("sha256") or candidate.get("variant") != selected.get("variant")):
+            raise ValueError(f"{aid}: selected version checksum or variant disagrees with the registered version")
+        if published and not include_drafts:
+            readiness = asset["eligibility"]
+            technical = selected.get("technical_validation", {})
+            if (readiness.get("selected_path") != selected["path"] or readiness.get("selected_sha256") != selected["sha256"]
+                    or readiness.get("blockers") != [] or technical.get("status") != "passed"
+                    or technical.get("evidence_verified") is not True or technical.get("identity_check") != "sha256"
+                    or technical.get("sha256") != selected["sha256"] or technical.get("errors") != 0
+                    or technical.get("warnings") != 0 or technical.get("truncated") is not False):
+                raise ValueError(f"{aid}: stale publication readiness or technical validation evidence")
         source = source_snapshot(asset)
         entries = []
         hashes = set()

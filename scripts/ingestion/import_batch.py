@@ -56,6 +56,20 @@ def read_manifest(path):
     return batch, manifest.get("target_count"), records
 
 
+def normalize_record(record, observation):
+    """Apply recorded source evidence in memory, preserving the intake manifest."""
+    publisher = observation.get("publisher_binary") or {}
+    local = observation.get("local_binary") or {}
+    digest = publisher.get("publisher_sha256", "")
+    if (publisher.get("exact_match") is True and isinstance(digest, str)
+            and re.fullmatch(r"[a-f0-9]{64}", digest)
+            and digest == publisher.get("local_sha256") == local.get("sha256")
+            and source_key(publisher.get("source_url")) == source_key(record.get("original_source_page_url"))
+            and not (record.get("sha256") or record.get("file_sha256"))):
+        return {**record, "sha256": digest}
+    return record
+
+
 def match_signals(record, source, model):
     expected = record.get("sha256") or record.get("file_sha256")
     if expected:
@@ -205,6 +219,8 @@ def reconcile(root, catalog_path, manifest, observations, dry_run):
     record_keys = defaultdict(list)
     for index, record in enumerate(records, 1):
         key = source_key(record.get("original_source_page_url"))
+        observation = observations.get(key, {})
+        normalized = normalize_record(record, observation)
         title = record.get("model_title")
         gaps = [field for field in ("model_title", "creator_or_organization", "license_identifier",
                                     "educational_purpose", "known_limitations", "concepts") if not record.get(field)]
@@ -215,15 +231,23 @@ def reconcile(root, catalog_path, manifest, observations, dry_run):
         rows.append(row)
         if key:
             record_keys[key].append(index)
+        if observation.get("disposition") == "deferred_by_batch_scope":
+            row["status"] = "deferred"
+            matches.append({})
+            continue
         candidates = {name: signals for name, model in models.items()
                       if key and isinstance(title, str) and title.strip()
-                      and (signals := match_signals(record, observations.get(key, {}), model))}
+                      and (signals := match_signals(normalized, observation, model))}
+        if normalized is not record:
+            candidates = {name: ["verified_publisher_sha256"] for name in candidates}
         matches.append(candidates)
         for name in candidates:
             owners[name].append(index)
     pending = []
     for record, row, candidates in zip(records, rows, matches):
         key = source_key(row["source_url"])
+        if row.get("status") == "deferred":
+            continue
         if not candidates:
             row["status"] = "missing_metadata" if not key or not isinstance(row["title"], str) or not row["title"].strip() else "no_confident_match"
             continue
@@ -294,8 +318,11 @@ def run(root, batch, *, dry_run=False, source_observations=None):
     if source_observations is None and default_evidence.is_file():
         source_observations = default_evidence
     if source_observations:
-        observations = {source_key(row["source_url"]): row for row in
-                        audit_tool.read_object(source_observations)["observations"]}
+        for row in audit_tool.read_object(source_observations)["observations"]:
+            key = source_key(row["source_url"])
+            if not key or key in observations:
+                raise ValueError("Source observations require unique valid listing URLs")
+            observations[key] = row
     if dry_run:
         return reconcile(root, catalog, manifest, observations, True)
     with catalog_lock(catalog):

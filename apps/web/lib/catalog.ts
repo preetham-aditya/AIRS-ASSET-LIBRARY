@@ -1,11 +1,20 @@
-import type { Asset, AssetVersion, LibraryMode, Recommendation, Segment } from './types';
+import type { Asset, AssetMapping, AssetVersion, DiscoveryContext, LibraryMode, LibrarySnapshot, Recommendation, Segment } from './types';
 
 const rejectedStatuses = new Set(['rejected', 'fail', 'failed']);
+export const SHA256 = /^[a-f0-9]{64}$/;
+
+export function modelPath(assetId: string, relative: string): boolean {
+  const parts = relative.split('/');
+  return parts.length >= 4 && parts[0] === 'assets' && ['raw', 'processed'].includes(parts[1]) &&
+    parts[2] === assetId && !relative.includes('\\') && !relative.includes('\0') &&
+    parts.every((part) => part && part !== '.' && part !== '..') && /\.glb$/i.test(relative);
+}
 
 export function isRejected(version: AssetVersion): boolean {
   const curated = version.curated_review?.visual_review;
   const verdict = typeof curated === 'string' ? curated : curated?.status;
-  return rejectedStatuses.has(verdict ?? '') || rejectedStatuses.has(version.browser_qa.visual_verdict);
+  return rejectedStatuses.has(verdict ?? '') || rejectedStatuses.has(version.browser_qa.visual_verdict) ||
+    ['failed', 'error'].includes(version.browser_qa.load_status ?? '') || version.baseline_comparison?.status === 'fail';
 }
 
 export function isTechnicallyUsable(version: AssetVersion): boolean {
@@ -13,27 +22,43 @@ export function isTechnicallyUsable(version: AssetVersion): boolean {
     version.external_resource_uris.length === 0 && !isRejected(version) &&
     version.technical_validation.status === 'passed' &&
     version.technical_validation.identity_check === 'sha256' &&
+    version.technical_validation.sha256 === version.sha256 &&
     version.technical_validation.evidence_verified === true &&
     version.technical_validation.errors === 0 &&
     !version.technical_validation.truncated && (version.technical_validation.warnings ?? 0) === 0;
 }
 
+export function resolveCandidate(asset: Asset): { version: AssetVersion; error?: never } | { version?: never; error: string } {
+  const selection = asset.delivery_candidate;
+  if (!selection) return { error: 'No delivery version is selected. Inspect the asset in Visual review.' };
+  if (!modelPath(asset.asset_id, selection.path)) return { error: 'Selected version path does not belong to this asset.' };
+  const version = asset.versions.find((v) => v.path === selection.path);
+  if (!version) return { error: 'Selected version is absent from the catalog. Refresh or correct the selection.' };
+  if (!SHA256.test(selection.sha256 ?? '') || selection.sha256 !== version.sha256 || selection.variant !== version.variant) {
+    return { error: 'Selected version checksum or variant does not match the registered version. Correct the selection.' };
+  }
+  if (version.file_state !== 'current') return { error: version.file_error || 'Selected model file is unavailable. Run ingestion again.' };
+  if (!isTechnicallyUsable(version)) return { error: 'Selected version lacks current passing validation or is held by review. Inspect it in Visual review.' };
+  return { version };
+}
+
 export function candidateFor(asset: Asset): AssetVersion | undefined {
-  // A smaller file is never an implicit replacement for a reviewed selection.
-  const version = asset.versions.find((v) => v.path === asset.delivery_candidate?.path);
-  return version && isTechnicallyUsable(version) ? version : undefined;
+  return resolveCandidate(asset).version;
 }
 
 export function isPublished(asset: Asset): boolean {
   const v = candidateFor(asset);
+  const baseline = asset.versions.find((row) => row.path === v?.baseline_comparison?.path &&
+    row.sha256 === v?.baseline_comparison?.sha256 && row.file_state === 'current' && !isRejected(row) &&
+    row.path !== v?.path && ['raw', 'repaired'].includes(row.variant));
   return Boolean(asset.status === 'published' && asset.publishable === true &&
     asset.eligibility?.ready_for_publication === true && asset.eligibility.blockers.length === 0 &&
     asset.eligibility.selected_path === v?.path && asset.eligibility.selected_sha256 === v?.sha256 &&
     asset.commercial_use_approved === true && asset.license_status === 'verified' &&
     asset.scientific_review === 'approved' && v && v.browser_qa.visual_verdict === 'pass' &&
-    v.browser_qa.identity_check === 'sha256' && v.browser_qa.load_status === 'rendered' &&
+    v.browser_qa.identity_check === 'sha256' && v.browser_qa.sha256 === v.sha256 && v.browser_qa.load_status === 'rendered' &&
     (v.variant === 'raw' || (v.baseline_comparison?.status === 'pass' &&
-      v.baseline_comparison.identity_check === 'sha256')));
+      v.baseline_comparison.identity_check === 'sha256' && baseline)));
 }
 
 export function eligibleAssets(assets: Asset[], mode: LibraryMode): Asset[] {
@@ -45,7 +70,54 @@ export function segmentKey(segment: Segment): string {
 }
 
 export function findSegment(segments: Segment[], key: string | null): Segment | undefined {
-  return key ? segments.find((s) => segmentKey(s) === key || s.draft_segment_id === key) : undefined;
+  if (!key) return undefined;
+  const matches = segments.filter((s) => segmentKey(s) === key || s.draft_segment_id === key);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+const contextKey = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+const draftMappingStatuses = new Set(['', 'pending', 'draft', 'proposed', 'approved']);
+
+function mappingAllowed(segment: Segment, mapping: AssetMapping, mode: LibraryMode): boolean {
+  if (mode === 'published') {
+    return Boolean(segment.airs_segment_id) && segment.review_status === 'approved' && mapping.review_status === 'approved';
+  }
+  return draftMappingStatuses.has(segment.review_status) && draftMappingStatuses.has(mapping.review_status ?? '');
+}
+
+export function discoverySubjects(snapshot: Pick<LibrarySnapshot, 'segments' | 'context'>): string[] {
+  const subjects = new Map<string, string>();
+  for (const segment of snapshot.segments) {
+    const label = (segment.context ?? snapshot.context).subject.trim();
+    if (label) subjects.set(contextKey(label), label);
+  }
+  return [...subjects.values()].sort();
+}
+
+export function resolveSubjectScope(snapshot: Pick<LibrarySnapshot, 'segments' | 'context'>,
+  context: DiscoveryContext, mode: LibraryMode) {
+  const segment = findSegment(snapshot.segments, context.segmentId);
+  if (context.segmentId && !segment) return undefined;
+  const segmentContext = segment && (segment.context ?? snapshot.context);
+  const subject = contextKey(segmentContext?.subject ?? context.subject ?? '');
+  if (!subject || (segment && context.subject && contextKey(context.subject) !== subject)) return undefined;
+  const sameSubject = snapshot.segments.filter((row) => contextKey((row.context ?? snapshot.context).subject) === subject);
+  if (!sameSubject.length) return undefined;
+  const curricula = new Set(sameSubject.map((row) => contextKey((row.context ?? snapshot.context).curriculum)));
+  if (!segmentContext && curricula.size !== 1) return undefined;
+  const curriculum = contextKey(segmentContext?.curriculum ?? (sameSubject[0].context ?? snapshot.context).curriculum);
+  const assetIds = new Set<string>();
+  for (const row of sameSubject) {
+    if (contextKey((row.context ?? snapshot.context).curriculum) !== curriculum) continue;
+    for (const mapping of row.asset_mappings) {
+      if (mappingAllowed(row, mapping, mode)) assetIds.add(mapping.asset_id);
+    }
+  }
+  return { subject: segmentContext?.subject ?? (sameSubject[0].context ?? snapshot.context).subject, segment, assetIds };
+}
+
+export function allowsPublishedInsertion(segment: Segment | undefined, assetId: string): boolean {
+  return Boolean(segment?.asset_mappings.some((mapping) => mapping.asset_id === assetId && mappingAllowed(segment, mapping, 'published')));
 }
 
 const stopWords = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'how', 'in', 'into',
@@ -79,7 +151,7 @@ export function recommend(assets: Asset[], segments: Segment[], context: {
     // An explicitly unmapped segment is a curriculum gap, never a reason to force a nearby model.
     return candidates.flatMap((asset) => {
       const mappings = selected.asset_mappings.filter((mapping) => mapping.asset_id === asset.asset_id &&
-        (mode === 'draft' || mapping.review_status === 'approved'));
+        mappingAllowed(selected, mapping, mode));
       if (!mappings.length) return [];
       const mapping = mappings.sort((a, b) =>
         (b.relevance === 'primary' ? 100 : 60) - (a.relevance === 'primary' ? 100 : 60))[0];

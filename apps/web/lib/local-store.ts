@@ -2,12 +2,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { candidateFor, findSegment, isPublished, isRejected } from './catalog';
+import { allowsPublishedInsertion, candidateFor, explainEmptyRecommendations, isPublished, isRejected,
+  modelPath, recommend, resolveCandidate, resolveSubjectScope, SHA256 } from './catalog';
 import { HttpError } from './request-security';
-import type { Asset, AssetVersion, BrowserReview, LibraryMode, LibrarySnapshot, Segment } from './types';
+import type { Asset, AssetVersion, BrowserReview, DiscoveryContext, DiscoveryResult, LibraryMode, LibrarySnapshot, Segment } from './types';
 
 type Json = Record<string, unknown>;
-const SHA256 = /^[a-f0-9]{64}$/;
 const object = (value: unknown): Json => value && typeof value === 'object' && !Array.isArray(value) ? value as Json : {};
 const text = (value: unknown, fallback = ''): string => typeof value === 'string' ? value : fallback;
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
@@ -111,13 +111,7 @@ export async function hashFile(filename: string): Promise<string> {
   return digest.digest('hex');
 }
 
-function modelPath(assetId: string, relative: string): boolean {
-  const parts = relative.split('/');
-  return parts.length >= 4 && parts[0] === 'assets' && ['raw', 'processed'].includes(parts[1]) &&
-    parts[2] === assetId && /\.glb$/i.test(relative);
-}
-
-async function normalizeVersion(root: string, assetId: string, input: Json): Promise<AssetVersion> {
+async function normalizeVersion(root: string, assetId: string, input: Json, verifyFiles: boolean): Promise<AssetVersion> {
   const technical = object(input.technical_validation);
   const browser = object(input.browser_qa);
   const version: AssetVersion = {
@@ -133,6 +127,26 @@ async function normalizeVersion(root: string, assetId: string, input: Json): Pro
     baseline_comparison: { ...object(input.baseline_comparison), status: text(object(input.baseline_comparison).status, 'pending') },
     review_requirements: object(input.review_requirements), file_state: 'current'
   };
+  // Earlier generated catalogs include the detailed evidence path instead of a digest field.
+  if (technical.evidence_verified === true && technical.sha256 === undefined) {
+    const report = text(technical.report);
+    try {
+      if (/^reports\/gltf-validation(?:-processed)?\/evidence\//.test(report)) {
+        const evidence = object((await jsonFile(root, report))._airs);
+        if (evidence.asset_id === assetId && evidence.file === version.path && evidence.bytes === version.bytes) {
+          version.technical_validation.sha256 = text(evidence.sha256);
+        }
+      }
+    } catch { /* Missing evidence leaves the selected version ineligible. */ }
+  }
+  if (browser.identity_check === 'sha256' && browser.sha256 !== version.sha256) {
+    version.browser_qa = { visual_verdict: 'pending', reason: 'hash_mismatch' };
+  }
+  if (verifyFiles) await checkModelFile(root, assetId, version);
+  return version;
+}
+
+async function checkModelFile(root: string, assetId: string, version: AssetVersion): Promise<void> {
   try {
     if (!modelPath(assetId, version.path)) throw new HttpError(400, 'Version path does not belong to this asset.');
     const filename = await existingPath(root, version.path);
@@ -149,7 +163,6 @@ async function normalizeVersion(root: string, assetId: string, input: Json): Pro
     version.file_error = error instanceof HttpError ? error.message : 'The model file is missing or cannot be read.';
     version.technical_validation = { status: 'pending', reason: 'file_unavailable' };
   }
-  return version;
 }
 
 function matchingReview(version: AssetVersion, record: Json): BrowserReview {
@@ -160,11 +173,12 @@ function matchingReview(version: AssetVersion, record: Json): BrowserReview {
   let verdict = text(record.visualVerdict, 'pending');
   if (verdict === 'pass' && (record.loadStatus !== 'rendered' || (identity === 'sha256' && !text(record.reviewer).trim()))) verdict = 'pending';
   return { visual_verdict: verdict, identity_check: identity, load_status: text(record.loadStatus),
+    ...(identity === 'sha256' ? { sha256: version.sha256 } : {}),
     reviewer: text(record.reviewer), notes: text(record.notes), recorded_at: text(record.recordedAt),
     ...(identity !== 'sha256' ? { reason: 'legacy_review_not_bound_to_file_hash' } : {}) };
 }
 
-export async function loadLibrary(root = libraryRoot()): Promise<LibrarySnapshot> {
+export async function loadLibrary(root = libraryRoot(), verifyFiles = true): Promise<LibrarySnapshot> {
   const config = await readConfig(root);
   const [catalog, seed, mappings, reviews] = await Promise.all([
     jsonFile(root, config.generated_catalog), jsonFile(root, config.catalog, true),
@@ -177,16 +191,18 @@ export async function loadLibrary(root = libraryRoot()): Promise<LibrarySnapshot
   for (const input of rows(catalog.assets)) {
     const id = text(input.asset_id);
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(id) || ids.has(id)) throw new HttpError(503, 'Catalog contains a duplicate or invalid asset ID.');
+    if (!Array.isArray(input.versions)) throw new HttpError(503, `Catalog versions must be an array for ${id}. Run ingestion again.`);
     ids.add(id);
     const paths = new Set<string>();
     const versions: AssetVersion[] = [];
     for (const row of rows(input.versions)) {
       if (paths.has(text(row.path))) throw new HttpError(503, `Duplicate version path for ${id}.`);
       paths.add(text(row.path));
-      versions.push(await normalizeVersion(root, id, row));
+      versions.push(await normalizeVersion(root, id, row, verifyFiles));
     }
     const context = originalIds.has(id) ? seed : {};
     const candidate = object(input.delivery_candidate);
+    const science = object(input.scientific_review);
     const asset: Asset = {
       asset_id: id, title: text(input.title, id), description: text(input.description),
       tags: strings(input.tags), concepts: strings(input.concepts), educational_limitations: text(input.educational_limitations),
@@ -195,7 +211,8 @@ export async function loadLibrary(root = libraryRoot()): Promise<LibrarySnapshot
       source_url: textOrNull(input.source_url), creator: textOrNull(input.creator), license_url: textOrNull(input.license_url),
       reported_source: textOrNull(input.reported_source), reported_license: textOrNull(input.reported_license),
       attribution: textOrNull(input.attribution), license_status: text(input.license_status, 'pending_verification'),
-      scientific_review: typeof input.scientific_review === 'string' ? input.scientific_review : text(object(input.scientific_review).status, 'pending'),
+      scientific_review: typeof input.scientific_review === 'string' ? input.scientific_review :
+        science.sha256 === candidate.sha256 ? text(science.status, 'pending') : 'pending',
       commercial_use_approved: input.commercial_use_approved === true, publishable: input.publishable === true,
       status: text(input.status, 'draft_pending_approval'), versions,
       delivery_candidate: typeof candidate.path === 'string' ? { path: candidate.path, variant: text(candidate.variant), sha256: text(candidate.sha256) } : null,
@@ -228,8 +245,9 @@ export async function loadLibrary(root = libraryRoot()): Promise<LibrarySnapshot
     const draftId = text(input.draft_segment_id, text(input.segment_id));
     const airsId = textOrNull(input.airs_segment_id);
     const key = airsId || draftId;
-    if (!key || segmentIds.has(key)) throw new HttpError(503, 'Curriculum mappings contain a missing or duplicate segment ID.');
-    segmentIds.add(key);
+    const aliases = [...new Set([draftId, airsId].filter((id): id is string => Boolean(id)))];
+    if (!key || aliases.some((id) => segmentIds.has(id))) throw new HttpError(503, 'Curriculum mappings contain a missing or duplicate segment ID.');
+    aliases.forEach((id) => segmentIds.add(id));
     const segmentContext = ('curriculum' in input || 'subject' in input || 'grade' in input || 'chapter' in input)
       ? { curriculum: text(input.curriculum, context.curriculum), subject: text(input.subject, context.subject),
           grade: typeof input.grade === 'number' ? String(input.grade) : text(input.grade, context.grade),
@@ -276,11 +294,89 @@ function assertSelfContained(buffer: Buffer): void {
 
 export async function readModel(assetId: string, versionPath: string, expectedHash: string, root = libraryRoot()): Promise<Buffer> {
   if (!SHA256.test(expectedHash)) throw new HttpError(400, 'A model SHA-256 is required.');
-  const snapshot = await loadLibrary(root);
+  const snapshot = await loadLibrary(root, false);
   const { version } = lookupVersion(snapshot, assetId, versionPath);
+  return readVerifiedModel(root, assetId, version, expectedHash);
+}
+
+export function parseMode(value: unknown): LibraryMode {
+  if (value === 'published' || value === 'draft') return value;
+  throw new HttpError(400, 'Choose the Draft or Published workspace.');
+}
+
+async function verifyBaseline(root: string, asset: Asset, version: AssetVersion): Promise<void> {
+  const baseline = asset.versions.find((row) => row.path === version.baseline_comparison?.path);
+  if (version.variant !== 'raw' && baseline) await checkModelFile(root, asset.asset_id, baseline);
+}
+
+export async function discover(context: DiscoveryContext, mode: LibraryMode, root = libraryRoot()): Promise<DiscoveryResult> {
+  const snapshot = await loadLibrary(root, false);
+  const scope = resolveSubjectScope(snapshot, context, mode);
+  if (!scope) return { subject: null, suggestions: [], remaining: [],
+    empty: { heading: 'Choose a valid subject', details: ['Select a curriculum topic or a subject for your custom topic.'] } };
+  const scoped = snapshot.assets.filter((asset) => scope.assetIds.has(asset.asset_id));
+  // Bound open streams for large subjects. Check the original only when explaining a hold.
+  const concurrentFiles = 8;
+  for (let offset = 0; offset < scoped.length; offset += concurrentFiles) {
+    await Promise.all(scoped.slice(offset, offset + concurrentFiles).map(async (asset) => {
+      const version = asset.versions.find((row) => row.path === asset.delivery_candidate?.path) ??
+        asset.versions.find((row) => row.variant === 'raw');
+      if (!version) return;
+      await checkModelFile(root, asset.asset_id, version);
+      if (asset.status === 'published') await verifyBaseline(root, asset, version);
+    }));
+  }
+  const eligible = scoped.filter((asset) => candidateFor(asset) && (mode === 'draft' || isPublished(asset)));
+  const suggestions = recommend(eligible, snapshot.segments, context, mode);
+  const suggestedIds = new Set(suggestions.map(({ asset }) => asset.asset_id));
+  const teacherAsset = (asset: Asset): Asset => ({ ...asset, publishable: isPublished(asset), versions: [candidateFor(asset)!] });
+  // Held records can inform the empty state, but are not returned as teacher cards.
+  const diagnostics = mode === 'published' && scope.segment
+    ? snapshot.assets.filter((asset) => scope.segment?.asset_mappings.some((mapping) => mapping.asset_id === asset.asset_id))
+    : scoped;
+  return { subject: scope.subject,
+    suggestions: suggestions.map((item) => ({ ...item, asset: teacherAsset(item.asset) })),
+    remaining: eligible.filter((asset) => !suggestedIds.has(asset.asset_id))
+      .sort((a, b) => a.title.localeCompare(b.title) || a.asset_id.localeCompare(b.asset_id)).map(teacherAsset),
+    empty: suggestions.length ? null : explainEmptyRecommendations(diagnostics, scope.segment, context.text, mode) };
+}
+
+async function selectedForLesson(snapshot: LibrarySnapshot, row: Json, context: DiscoveryContext, mode: LibraryMode, root: string) {
+  const { asset, version } = lookupVersion(snapshot, text(row.asset_id), text(row.path));
+  const { version: selected, error } = resolveCandidate(asset);
+  if (error) throw new HttpError(409, error);
+  if (row.sha256 !== version.sha256 || selected !== version) {
+    throw new HttpError(409, 'The requested version is stale or is no longer selected. Refresh the library.');
+  }
+  if (mode === 'published') {
+    await verifyBaseline(root, asset, version);
+    if (!isPublished(asset)) throw new HttpError(409, 'An unpublished asset is unavailable in Published mode.');
+  }
+  const scope = resolveSubjectScope(snapshot, context, mode);
+  if (!scope) throw new HttpError(400, 'Choose a valid lesson subject or curriculum topic.');
+  if (!scope.assetIds.has(asset.asset_id)) throw new HttpError(409, 'This model has no eligible mapping to the lesson subject.');
+  return { asset, version, scope };
+}
+
+export async function readSelectedModel(input: Json, context: DiscoveryContext, mode: LibraryMode, root = libraryRoot()) {
+  const snapshot = await loadLibrary(root, false);
+  const { asset, version } = await selectedForLesson(snapshot, input, context, mode, root);
+  return readVerifiedModel(root, asset.asset_id, version, version.sha256);
+}
+
+async function readVerifiedModel(root: string, assetId: string, version: AssetVersion, expectedHash: string): Promise<Buffer> {
+  if (!modelPath(assetId, version.path)) throw new HttpError(400, 'Version path does not belong to this asset.');
   if (version.sha256 !== expectedHash) throw new HttpError(409, 'Model selection is stale. Refresh the library.');
-  const buffer = await fs.readFile(await existingPath(root, version.path));
-  if (createHash('sha256').update(buffer).digest('hex') !== expectedHash) throw new HttpError(409, 'The file changed while it was loading. Run ingestion again.');
+  let buffer: Buffer;
+  try {
+    buffer = await fs.readFile(await existingPath(root, version.path));
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(409, 'The model file is unavailable. Restore it or run ingestion again.');
+  }
+  if (buffer.length !== version.bytes || createHash('sha256').update(buffer).digest('hex') !== expectedHash) {
+    throw new HttpError(409, 'The model file changed. Run ingestion again.');
+  }
   assertSelfContained(buffer);
   return buffer;
 }
@@ -358,31 +454,33 @@ export async function saveReview(input: Json, root = libraryRoot()): Promise<Jso
 }
 
 export async function exportSelection(input: Json, root = libraryRoot()): Promise<Json> {
-  const mode: LibraryMode = input.mode === 'published' ? 'published' : 'draft';
+  const mode = parseMode(input.mode ?? 'draft');
   if (!Array.isArray(input.items) || input.items.length === 0 || input.items.length > 100) throw new HttpError(400, 'Select between 1 and 100 lesson models.');
-  const snapshot = await loadLibrary(root);
+  const snapshot = await loadLibrary(root, false);
   const seen = new Set<string>();
-  const items = rows(input.items).map((row) => {
-    const { asset, version } = lookupVersion(snapshot, text(row.asset_id), text(row.path));
-    if (row.sha256 !== version.sha256 || candidateFor(asset)?.path !== version.path) throw new HttpError(409, 'A selected version is stale or no longer eligible. Refresh the library and select it again.');
-    if (mode === 'published' && !isPublished(asset)) throw new HttpError(409, 'An unpublished asset cannot be exported for production.');
+  const items = [];
+  for (const row of rows(input.items)) {
+    if (typeof row.asset_id !== 'string' || typeof row.path !== 'string' || !SHA256.test(text(row.sha256)) ||
+        (row.segment_id !== null && typeof row.segment_id !== 'string') ||
+        (row.subject !== undefined && typeof row.subject !== 'string')) throw new HttpError(400, 'Malformed lesson model selection.');
     const segmentId = textOrNull(row.segment_id);
-    const segment = findSegment(snapshot.segments, segmentId);
     const topicText = text(row.topic_text).trim();
-    if ((segmentId && !segment) || (!segment && !topicText) || topicText.length > 2000) throw new HttpError(400, 'Choose an existing topic segment or describe the lesson topic.');
-    if (mode === 'published' && (!segment?.airs_segment_id || segment.review_status !== 'approved')) throw new HttpError(409, 'Production selections require a reviewed AIRS topic segment.');
-    if (mode === 'published' && !segment?.asset_mappings.some((mapping) => mapping.asset_id === asset.asset_id && mapping.review_status === 'approved')) {
+    if ((!segmentId && !topicText) || topicText.length > 2000) throw new HttpError(400, 'Choose an existing topic segment or describe the lesson topic.');
+    const { asset, version, scope } = await selectedForLesson(snapshot, row, { segmentId, subject: text(row.subject), text: topicText }, mode, root);
+    const { segment, subject } = scope;
+    if (mode === 'published' && !allowsPublishedInsertion(segment, asset.asset_id)) {
       throw new HttpError(409, 'This model needs an approved mapping to the selected topic before production insertion.');
     }
-    const key = `${asset.asset_id}:${segmentId ?? topicText}`;
+    const key = JSON.stringify([asset.asset_id, segment?.draft_segment_id || segment?.airs_segment_id || null, subject, segment ? '' : topicText]);
     if (seen.has(key)) throw new HttpError(400, 'A model was selected twice for the same topic.');
     seen.add(key);
-    return { asset_id: asset.asset_id, title: asset.title, local_path: version.path, variant: version.variant,
+    await readVerifiedModel(root, asset.asset_id, version, version.sha256);
+    items.push({ asset_id: asset.asset_id, title: asset.title, local_path: version.path, variant: version.variant,
       sha256: version.sha256, bytes: version.bytes, airs_segment_id: segment?.airs_segment_id ?? null,
-      draft_segment_id: segment?.draft_segment_id ?? null, topic_text: segment?.title ?? topicText,
+      draft_segment_id: segment?.draft_segment_id ?? null, topic_text: segment?.title ?? topicText, subject,
       license_status: asset.license_status, scientific_review: asset.scientific_review,
-      attribution: asset.attribution, publication_status: asset.status };
-  });
+      attribution: asset.attribution, publication_status: asset.status });
+  }
   const exportId = randomUUID();
   const result = { schema_version: 1, export_id: exportId, exported_at: new Date().toISOString(), mode,
     purpose: mode === 'draft' ? 'Local lesson planning with unpublished assets; not authorized for student delivery.' : 'Published asset selection for AIRS integration.',

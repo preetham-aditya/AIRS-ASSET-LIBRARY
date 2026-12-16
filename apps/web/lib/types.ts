@@ -3,6 +3,7 @@ export type Verdict = 'pass' | 'review' | 'fail' | 'pending';
 
 export interface TechnicalValidation {
   status: string;
+  sha256?: string;
   identity_check?: string;
   evidence_verified?: boolean;
   errors?: number;
@@ -16,6 +17,7 @@ export interface TechnicalValidation {
 
 export interface BrowserReview {
   visual_verdict: string;
+  sha256?: string;
   reported_visual_verdict?: string;
   identity_check?: string;
   load_status?: string;
@@ -119,6 +121,19 @@ export interface Recommendation {
   mappingStatus?: string;
 }
 
+export interface DiscoveryContext {
+  segmentId: string | null;
+  subject?: string;
+  text: string;
+}
+
+export interface DiscoveryResult {
+  subject: string | null;
+  suggestions: Recommendation[];
+  remaining: Asset[];
+  empty: { heading: string; details: string[] } | null;
+}
+
 export interface ModelEvidence {
   path: string;
   sha256: string;
@@ -139,4 +154,5 @@ export interface LessonItem {
   sha256: string;
   segment_id: string | null;
   topic_text: string;
+  subject?: string;
 }

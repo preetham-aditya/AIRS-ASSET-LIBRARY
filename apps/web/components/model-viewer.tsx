@@ -29,9 +29,10 @@ function disposeObject(root: THREE.Object3D): void {
   });
 }
 
-export default function ModelViewer({ asset, version, title = 'Interactive preview', compact = false, onEvidence }: {
+export default function ModelViewer({ asset, version, title = 'Interactive preview', compact = false, onEvidence, deliveryQuery }: {
   asset: Asset; version: AssetVersion; title?: string; compact?: boolean;
   onEvidence?: (evidence: ModelEvidence) => void;
+  deliveryQuery?: string;
 }) {
   const mount = useRef<HTMLDivElement>(null);
   const callback = useRef(onEvidence);
@@ -105,7 +106,10 @@ export default function ModelViewer({ asset, version, title = 'Interactive previ
           camera.aspect = width / height; camera.updateProjectionMatrix();
         };
         resize = new ResizeObserver(adjustSize); resize.observe(host!); adjustSize();
-        const params = new URLSearchParams({ asset_id: asset.asset_id, path: version.path, sha256: version.sha256 });
+        const params = new URLSearchParams(deliveryQuery ?? 'view=review');
+        params.set('asset_id', asset.asset_id);
+        params.set('path', version.path);
+        params.set('sha256', version.sha256);
         const response = await fetch(`/api/model?${params}`, { signal: abort.signal, cache: 'no-store' });
         if (!response.ok) {
           const body = await response.json().catch(() => ({}));
@@ -201,7 +205,7 @@ export default function ModelViewer({ asset, version, title = 'Interactive previ
       if (active) { mixer?.stopAllAction(); mixer?.uncacheRoot(active); disposeObject(active); }
       environment?.dispose(); renderer?.dispose(); host.replaceChildren();
     };
-  }, [asset.asset_id, asset.title, version.path, version.sha256, version.file_state, version.bytes, version.file_error]);
+  }, [asset.asset_id, asset.title, version.path, version.sha256, version.file_state, version.bytes, version.file_error, deliveryQuery]);
 
   return <div className={`model-viewer ${compact ? 'compact' : ''}`}>
     <div className="viewer-caption"><span>{title}</span><span className="mono">GLB · {(version.bytes / 1e6).toFixed(2)} MB</span></div>

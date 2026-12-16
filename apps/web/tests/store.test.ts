@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { exportSelection, loadLibrary, readConfig, readModel, relativePath, saveReview } from '../lib/local-store';
+import { discover, exportSelection, loadLibrary, readConfig, readModel, readSelectedModel, relativePath, saveReview } from '../lib/local-store';
 import { asset, fixture, passRecord, sha, write } from './helpers';
 
 test('catalog derives context only for curated IDs and observes same-size model changes', async () => {
@@ -111,6 +111,55 @@ test('concurrent review writer lock fails clearly without overwriting an existin
     await fs.writeFile(path.join(f.root, 'reports/reviews.json.lock'), 'another-writer');
     await assert.rejects(saveReview(passRecord(f.raw), f.root), /Another review/);
     assert.equal(await fs.readFile(path.join(f.root, 'reports/reviews.json.lock'), 'utf8'), 'another-writer');
+  } finally { await f.cleanup(); }
+});
+
+test('selected-pointer fault rejects Draft export and preview even when the registered file and requested hash match', async () => {
+  const f = await fixture();
+  try {
+    const item = { asset_id: f.row.asset_id, path: f.raw.path, sha256: f.raw.sha256, segment_id: 'test-refraction' };
+    const context = { segmentId: item.segment_id, text: '' };
+    assert.deepEqual(await readSelectedModel(item, context, 'draft', f.root), f.rawBytes);
+    const good = f.row.delivery_candidate!;
+    const faults = [
+      { ...good, sha256: '0'.repeat(64) },
+      { ...good, sha256: ['tampered'] },
+      { ...good, variant: 'optimized' },
+      { ...good, path: 'assets/raw/OTHER/Crystal.glb' },
+      { ...good, path: 'assets/raw/TEST-X/unknown.glb' },
+    ];
+    for (const candidate of faults) {
+      await write(f.root, 'metadata/generated.json', { assets: [{ ...f.row, delivery_candidate: candidate }] });
+      await assert.rejects(exportSelection({ mode: 'draft', items: [item] }, f.root), /checksum|belong|absent/);
+      await assert.rejects(readSelectedModel(item, context, 'draft', f.root), /checksum|belong|absent/);
+      assert.deepEqual((await discover(context, 'draft', f.root)).suggestions, []);
+      assert.deepEqual(await readModel(f.row.asset_id, f.raw.path, f.raw.sha256, f.root), f.rawBytes);
+    }
+    await assert.rejects(exportSelection({ mode: 'invalid', items: [item] }, f.root), /Draft or Published/);
+    await assert.rejects(exportSelection({ mode: 'draft', items: [{ ...item, sha256: [] }] }, f.root), /Malformed/);
+  } finally { await f.cleanup(); }
+});
+
+test('stale validation, altered binaries and unknown requested versions fail at export and teacher delivery', async () => {
+  const f = await fixture();
+  try {
+    const item = { asset_id: f.row.asset_id, path: f.raw.path, sha256: f.raw.sha256, segment_id: 'test-refraction' };
+    const context = { segmentId: item.segment_id, text: '' };
+    const verifyRejected = async (row: typeof item, reason: RegExp) => {
+      await assert.rejects(exportSelection({ mode: 'draft', items: [row] }, f.root), reason);
+      await assert.rejects(readSelectedModel(row, context, 'draft', f.root), reason);
+    };
+    await verifyRejected({ ...item, path: 'assets/raw/TEST-X/unknown.glb' }, /not in the current catalog/);
+    await verifyRejected({ ...item, asset_id: 'OTHER' }, /not in the current catalog/);
+    f.raw.technical_validation.sha256 = 'f'.repeat(64);
+    await write(f.root, 'metadata/generated.json', { assets: [f.row] });
+    await verifyRejected(item, /current passing validation/);
+    f.raw.technical_validation.sha256 = f.raw.sha256;
+    await write(f.root, 'metadata/generated.json', { assets: [f.row] });
+    const changed = Buffer.from(f.rawBytes); changed[changed.length - 1] ^= 1;
+    await fs.writeFile(path.join(f.root, f.raw.path), changed);
+    await verifyRejected(item, /file changed/);
+    assert.deepEqual((await discover(context, 'draft', f.root)).suggestions, []);
   } finally { await f.cleanup(); }
 });
 

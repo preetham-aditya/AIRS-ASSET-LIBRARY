@@ -34,7 +34,7 @@ before(async () => {
     alter table storage.objects enable row level security;
     grant select,insert,update,delete on storage.objects to authenticated,anon,service_role;
   `);
-  for (const name of ['001_asset_library.sql', '002_private_storage.sql']) {
+  for (const name of ['001_asset_library.sql', '002_private_storage.sql', '003_lesson_subject_scope.sql']) {
     await db.exec(await readFile(fileURLToPath(new URL(`../migrations/${name}`, import.meta.url)), 'utf8'));
   }
 });
@@ -87,6 +87,35 @@ async function publish() {
   await db.exec("update airs_asset_library.assets set publication_status='published' where asset_id='TEST-1'");
 }
 const rows = async (sql) => (await db.query(sql)).rows;
+
+test('lesson queries scope approved inventory before search, count, pagination and signed delivery lookup', async () => fixture(async () => {
+  await approve();
+  await publish();
+  await db.exec(`insert into airs_asset_library.topic_segments
+    (segment_id,airs_segment_id,title,curriculum,subject,grade,review_status,reviewed_by,reviewed_at)
+    values ('mapped','science-mapped','Mapped topic','NCERT','Science','7','approved','${ADMIN}',now()),
+    ('gap','science-gap','Different topic','NCERT',' science ','11','approved','${ADMIN}',now()),
+    ('math','math-topic','Mathematics','NCERT','Mathematics','7','approved','${ADMIN}',now()),
+    ('blank','missing-subject','No subject','NCERT',null,'7','approved','${ADMIN}',now());
+    insert into airs_asset_library.asset_segment_mappings(asset_id,segment_id,relevance,rationale,review_status,reviewed_by,reviewed_at)
+    values ('TEST-1','mapped','primary','Exact curriculum match','approved','${ADMIN}',now()),
+    ('TEST-2','gap','supporting','Draft remains hidden','approved','${ADMIN}',now());`);
+  await asUser(TEACHER, async () => {
+    const listing = await rows("select * from airs_asset_library.list_lesson_models('science-gap', 'Visible', null, '{}', 1, 0)");
+    assert.deepEqual(listing.map((row) => row.asset_id), ['TEST-1']);
+    assert.equal(Number(listing[0].total_count), 1);
+    assert.deepEqual(await rows("select * from airs_asset_library.list_lesson_models('science-gap', '', null, '{TEST-1}')"), []);
+    assert.deepEqual(await rows("select * from airs_asset_library.list_lesson_models('science-gap', '', null, '{}', 1, 1)"), []);
+    for (const segment of ['math-topic', 'missing-subject', 'unknown']) {
+      assert.deepEqual(await rows(`select * from airs_asset_library.list_lesson_models('${segment}', 'Visible')`), []);
+      assert.deepEqual(await rows(`select * from airs_asset_library.get_lesson_delivery('${segment}', 'TEST-1')`), []);
+    }
+    assert.equal((await rows("select * from airs_asset_library.get_lesson_delivery('science-gap', 'TEST-1')"))[0].sha256, A);
+    assert.equal((await rows("select * from airs_asset_library.recommend_lesson_models('science-mapped')"))[0].asset_id, 'TEST-1');
+    assert.deepEqual(await rows("select * from airs_asset_library.recommend_lesson_models('science-gap')"), []);
+  });
+  await asUser(STRANGER, async () => assert.deepEqual(await rows("select * from airs_asset_library.list_lesson_models('science-gap')"), []));
+}));
 
 test('migrations create private bucket and RLS on every module table', async () => {
   const tables = await rows(`select tablename, rowsecurity from pg_tables

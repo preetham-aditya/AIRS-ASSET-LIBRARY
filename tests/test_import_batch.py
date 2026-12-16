@@ -86,6 +86,39 @@ class ImportBatchTests(unittest.TestCase):
         self.assertEqual([row["status"] for row in result["records"]], ["ambiguous_match", "no_confident_match"])
         self.assertEqual(result["unexpected_files"], ["README.txt"])
 
+    def test_verified_listing_normalizes_platonic_solids_without_rewriting_source_evidence(self):
+        raw = triangle_glb()
+        digest = hashlib.sha256(raw).hexdigest()
+        download = self.downloads / "platonic-solids.glb"
+        download.write_bytes(raw)
+        source = "https://grab3d.com/models/props/platonic-solids/"
+        self.manifest_with(self.record("Platonic Solids Set", original_source_page_url=source,
+                                       expected_filename=download.name),
+                           self.record("Deferred"))
+        observations = self.batch / "observations.json"
+        self.write(observations, {"observations": [
+            {"source_url": source, "published_filename": download.name, "local_binary": {"sha256": digest},
+             "publisher_binary": {"source_url": source, "exact_match": True,
+                                   "publisher_sha256": digest, "local_sha256": digest}},
+            {"source_url": "https://source.example/deferred", "disposition": "deferred_by_batch_scope"},
+        ]})
+        inputs = {path: path.read_bytes() for path in (self.manifest, observations, download)}
+        self.assertIn(download.name, run(self.root, self.manifest, dry_run=True)["unmatched_files"])
+        plan = lambda: run(self.root, self.manifest, dry_run=True, source_observations=observations)
+        self.assertEqual(plan(), plan())
+        first = run(self.root, self.manifest, source_observations=observations)
+        registered, deferred = first["records"]
+        self.assertEqual(registered["match_signals"], ["verified_publisher_sha256"])
+        self.assertEqual(registered["status"], "registered")
+        self.assertEqual(deferred["status"], "deferred")
+        retry = run(self.root, self.manifest, source_observations=observations)
+        self.assertEqual(retry["records"][0]["asset_id"], registered["asset_id"])
+        self.assertEqual(retry["records"][0]["status"], "already_registered")
+        self.assertEqual(len(json.loads(self.catalog.read_text())["assets"]), 2)
+        self.assertEqual({path: path.read_bytes() for path in inputs}, inputs)
+        download.unlink()
+        self.assertEqual(plan()["records"][0]["status"], "no_confident_match")
+
     def test_keeps_exact_duplicates_out_and_reserves_existing_ids(self):
         existing = self.root / "assets/raw/AIRS-0030/existing.glb"
         existing.parent.mkdir(parents=True)

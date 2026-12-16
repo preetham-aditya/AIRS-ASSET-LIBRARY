@@ -63,9 +63,9 @@ test('candidate selection never substitutes smaller rejected or failed variants'
   optimized.bytes = 1; optimized.curated_review = { visual_review: 'rejected' };
   model.versions.push(optimized);
   assert.equal(candidateFor(model)?.variant, 'raw');
-  model.delivery_candidate = { path: optimized.path };
+  model.delivery_candidate = { path: optimized.path, variant: optimized.variant, sha256: optimized.sha256 };
   assert.equal(candidateFor(model), undefined);
-  model.delivery_candidate = { path: model.versions[0].path };
+  model.delivery_candidate = { path: model.versions[0].path, variant: model.versions[0].variant, sha256: model.versions[0].sha256 };
   model.versions[0].technical_validation.status = 'failed';
   assert.equal(candidateFor(model), undefined);
 });
@@ -93,7 +93,7 @@ test('legacy visual passes are retained visibly but never count as publication',
   assert.match(reviewLabel(model.versions[0]), /Earlier visual pass/);
   model.versions[0].browser_qa = { visual_verdict: 'pending', reported_visual_verdict: 'pass' };
   assert.match(reviewLabel(model.versions[0]), /Earlier visual pass/);
-  model.versions[0].browser_qa = { visual_verdict: 'pass', identity_check: 'sha256', load_status: 'rendered' };
+  model.versions[0].browser_qa = { visual_verdict: 'pass', identity_check: 'sha256', sha256: model.versions[0].sha256, load_status: 'rendered' };
   assert.equal(isPublished(model), true);
   model.versions[0].file_state = 'changed'; assert.equal(isPublished(model), false);
 });
@@ -102,7 +102,7 @@ test('published suggestions require reviewed assets, an AIRS segment ID and an e
   const model = asset(); model.publishable = true; model.status = 'published'; model.commercial_use_approved = true;
   model.license_status = 'verified'; model.scientific_review = 'approved';
   model.eligibility = { ready_for_publication: true, blockers: [], selected_path: model.versions[0].path, selected_sha256: model.versions[0].sha256 };
-  model.versions[0].browser_qa = { visual_verdict: 'pass', identity_check: 'sha256', load_status: 'rendered' };
+  model.versions[0].browser_qa = { visual_verdict: 'pass', identity_check: 'sha256', sha256: model.versions[0].sha256, load_status: 'rendered' };
   const segment: Segment = { draft_segment_id: 'draft-1', airs_segment_id: 'actual-lesson-segment', title: 'Prism', review_status: 'approved', coverage_note: null,
     asset_mappings: [{ asset_id: model.asset_id, relevance: 'primary', rationale: 'Direct illustration.' }] };
   assert.equal(recommend([model], [segment], { segmentId: segment.airs_segment_id, text: '' }, 'published').length, 0);
@@ -123,7 +123,7 @@ test('search and filters work with arbitrary IDs and metadata rather than the pi
 test('publication stays blocked if readiness or scientific-review binding belongs to an older candidate', () => {
   const model = asset(); model.publishable = true; model.status = 'published'; model.commercial_use_approved = true;
   model.license_status = 'verified'; model.scientific_review = 'approved';
-  model.versions[0].browser_qa = { visual_verdict: 'pass', identity_check: 'sha256', load_status: 'rendered' };
+  model.versions[0].browser_qa = { visual_verdict: 'pass', identity_check: 'sha256', sha256: model.versions[0].sha256, load_status: 'rendered' };
   assert.equal(isPublished(model), false);
   model.eligibility = { ready_for_publication: true, blockers: [], selected_path: model.versions[0].path, selected_sha256: '0'.repeat(64) };
   assert.equal(isPublished(model), false);

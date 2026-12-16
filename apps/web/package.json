@@ -7,7 +7,8 @@
     "build": "node scripts/run-next.cjs build",
     "start": "node scripts/run-next.cjs start --hostname 127.0.0.1",
     "typecheck": "node scripts/run-next.cjs typegen && tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "report:coverage": "node --import tsx scripts/curriculum-coverage.ts"
   },
   "engines": { "node": ">=20.9.0" },
   "dependencies": {
