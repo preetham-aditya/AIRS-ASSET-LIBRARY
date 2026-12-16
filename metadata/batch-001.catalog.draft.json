@@ -2222,6 +2222,112 @@
         "license_observed": "CC0-1.0",
         "airs_rights_review": "pending"
       }
+    },
+    {
+      "asset_id": "AIRS-0042",
+      "title": "Motherboard",
+      "description": "Identify major computer-board components and their physical relationships.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Computer System",
+      "subject": "Computer Science",
+      "concepts": [
+        "Computer hardware",
+        "CPU socket",
+        "Memory slots",
+        "Expansion and storage connectors"
+      ],
+      "tags": [
+        "Computer hardware",
+        "CPU socket",
+        "Memory slots",
+        "Expansion and storage connectors"
+      ],
+      "educational_limitations": "Generic ATX layout with visible sockets, slots and connectors. It provides a static identification exercise. Use separate material for electrical circuitry and component operation.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "motherboard.glb",
+        "sha256": "10d0db77354f90cc2e72178f4f69393e5f24677afdfba7f93cecb30f5d771a41",
+        "programmatic_preferred": false,
+        "reported_subject": "Computer Science and Technology",
+        "method": "publisher_download_matching_handoff_sha256",
+        "publisher_variant": "full"
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/electronics/motherboard/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/electronics/motherboard/",
+      "download_page_url": "https://grab3d.com/models/electronics/motherboard/",
+      "direct_download_url": "https://grab3d.com/dl/motherboard/motherboard.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0043",
+      "title": "Hard Drive",
+      "description": "Inspect open HDD and identify lid, platter and read/write arm.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Computer System",
+      "subject": "Computer Science",
+      "concepts": [
+        "Secondary memory",
+        "Magnetic storage",
+        "Platter and actuator"
+      ],
+      "tags": [
+        "Secondary memory",
+        "Magnetic storage",
+        "Platter and actuator"
+      ],
+      "educational_limitations": "Simplified single-platter hard drive with separate lid and arm objects. Use a separate explanation for magnetic encoding, arm movement and data transfer.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "hard-drive.glb",
+        "sha256": "446d2dd277899072719163f15c3d2f48b3a01893f92d8b4bec5635708478c875",
+        "programmatic_preferred": false,
+        "reported_subject": "Computer Science and Technology",
+        "method": "publisher_download_matching_handoff_sha256",
+        "publisher_variant": "standard"
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/electronics/hard-drive/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/electronics/hard-drive/",
+      "download_page_url": "https://grab3d.com/models/electronics/hard-drive/",
+      "direct_download_url": "https://grab3d.com/dl/hard-drive/hard-drive.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
     }
   ],
   "draft_revision": 1,

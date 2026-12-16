@@ -1153,8 +1153,21 @@
       "chapter": "Computer System",
       "acquisition_batch": "BATCH-003",
       "review_status": "pending",
-      "asset_mappings": [],
-      "coverage_note": "The motherboard and hard-drive listings are recorded in the source evidence index. Both GLBs are missing from the intake."
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0042",
+          "relevance": "primary",
+          "rationale": "Identify the CPU socket, memory and expansion slots, and connectors on a generic ATX motherboard.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0043",
+          "relevance": "supporting",
+          "rationale": "Identify the platter, spindle and read/write arm as components of magnetic secondary storage.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
     }
   ]
 }

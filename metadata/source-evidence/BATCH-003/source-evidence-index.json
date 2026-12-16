@@ -705,9 +705,27 @@
         "OBJ (ZIP)"
       ],
       "license_approval": "pending_verification",
-      "coverage": "Item page advertises a GLB and states CC0. The intake contains no binary for this listing.",
-      "disposition": "missing_download",
-      "local_binary": null
+      "coverage": "Official publisher GLB was retrieved and matched the exact handoff size and SHA-256. The item page lists CC0. AIRS rights review is pending.",
+      "disposition": "eligible_publisher_byte_match",
+      "local_binary": {
+        "filename": "motherboard.glb",
+        "bytes": 3329100,
+        "sha256": "10d0db77354f90cc2e72178f4f69393e5f24677afdfba7f93cecb30f5d771a41",
+        "format": "GLB"
+      },
+      "publisher_binary": {
+        "title": "Motherboard",
+        "filename": "motherboard.glb",
+        "bytes": 3329100,
+        "sha256": "10d0db77354f90cc2e72178f4f69393e5f24677afdfba7f93cecb30f5d771a41",
+        "source_url": "https://grab3d.com/models/electronics/motherboard/",
+        "endpoint": "https://grab3d.com/dl/motherboard/motherboard.glb",
+        "content_type": "model/gltf-binary",
+        "acquisition": "direct publisher retrieval, SHA-256 matched provided handoff",
+        "archive_available": false
+      },
+      "publisher_variant": "full",
+      "acquisition_evidence_limit": "The acquisition ZIP and supplied ACQUISITION_NOTES.md were not present in the searched intake and Downloads. The identical publisher GLB was independently obtained."
     },
     {
       "source_url": "https://grab3d.com/models/electronics/hard-drive/",
@@ -734,9 +752,27 @@
         "OBJ (ZIP)"
       ],
       "license_approval": "pending_verification",
-      "coverage": "Item page advertises a GLB and states CC0. The intake contains no binary for this listing.",
-      "disposition": "missing_download",
-      "local_binary": null
+      "coverage": "Official publisher GLB was retrieved and matched the exact handoff size and SHA-256. The item page lists CC0. AIRS rights review is pending.",
+      "disposition": "eligible_publisher_byte_match",
+      "local_binary": {
+        "filename": "hard-drive.glb",
+        "bytes": 1123480,
+        "sha256": "446d2dd277899072719163f15c3d2f48b3a01893f92d8b4bec5635708478c875",
+        "format": "GLB"
+      },
+      "publisher_binary": {
+        "title": "Hard Drive",
+        "filename": "hard-drive.glb",
+        "bytes": 1123480,
+        "sha256": "446d2dd277899072719163f15c3d2f48b3a01893f92d8b4bec5635708478c875",
+        "source_url": "https://grab3d.com/models/electronics/hard-drive/",
+        "endpoint": "https://grab3d.com/dl/hard-drive/hard-drive.glb",
+        "content_type": "model/gltf-binary",
+        "acquisition": "direct publisher retrieval, SHA-256 matched provided handoff",
+        "archive_available": false
+      },
+      "publisher_variant": "standard",
+      "acquisition_evidence_limit": "The acquisition ZIP and supplied ACQUISITION_NOTES.md were not present in the searched intake and Downloads. The identical publisher GLB was independently obtained."
     },
     {
       "source_url": "https://sketchfab.com/3d-models/3rd-c-ce-gandhara-buddha-1cd1470645334a76ae23b755b53fb736",
