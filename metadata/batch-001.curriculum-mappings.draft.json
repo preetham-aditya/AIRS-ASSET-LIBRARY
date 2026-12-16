@@ -126,8 +126,15 @@
       "airs_segment_id": null,
       "title": "Hormones in animals",
       "review_status": "pending",
-      "asset_mappings": [],
-      "coverage_note": "No sufficiently direct model in pilot batch; do not force recommendations."
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0008",
+          "relevance": "supporting",
+          "rationale": "Locates human endocrine glands as an example of animal hormonal coordination. Hormone actions and feedback require separate explanation.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
     },
     {
       "draft_segment_id": "draft-ncert-5-milk-teeth",
