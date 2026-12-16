@@ -97,6 +97,53 @@ export function recommend(assets: Asset[], segments: Segment[], context: {
   }).sort((a, b) => b.score - a.score || a.asset.title.localeCompare(b.asset.title));
 }
 
+const reviewReasons = {
+  unavailable: { heading: 'Mapped model unavailable', detail: 'A linked catalog record or local model file is unavailable.' },
+  failed: { heading: 'Model validation failed', detail: 'A mapped local model failed validation. Inspect the original and any corrective versions in Visual review.' },
+  technical: { heading: 'Technical review needed', detail: 'A mapped local model needs current passing validation evidence. Inspect its version in Visual review.' },
+  selection: { heading: 'Delivery version needs review', detail: 'A mapped local model needs an eligible delivery version. Inspect the available versions in Visual review.' },
+};
+
+function draftHold(asset: Asset | undefined): keyof typeof reviewReasons {
+  if (!asset) return 'unavailable';
+  const version = asset.versions.find((row) => row.path === asset.delivery_candidate?.path) ??
+    asset.versions.find((row) => row.variant === 'raw' && row.file_state !== 'missing') ??
+    asset.versions.find((row) => row.file_state !== 'missing');
+  if (!version || version.file_state === 'missing') return 'unavailable';
+  if (isRejected(version)) return 'selection';
+  if (version.technical_validation.status === 'failed' || version.technical_validation.status === 'validation_failed' ||
+      (version.technical_validation.errors ?? 0) > 0) return 'failed';
+  return isTechnicallyUsable(version) ? 'selection' : 'technical';
+}
+
+export function explainEmptyRecommendations(assets: Asset[], segment: Segment | undefined, text: string, mode: LibraryMode) {
+  const note = segment?.coverage_note ? [segment.coverage_note] : [];
+  if (!segment) {
+    if (mode === 'published') return { heading: 'Choose a curriculum topic', details: ['Published suggestions require an approved curriculum mapping.'] };
+    return text.trim() ? { heading: 'No keyword match', details: ['No eligible model matched the title or concept tags in this search.'] } :
+      { heading: 'Describe a topic', details: ['Enter a topic description to search model titles and concept tags.'] };
+  }
+  if (!segment.asset_mappings.length) {
+    if (segment.coverage_gap === 'missing_acquisition') return { heading: 'Acquisition pending', details: note.length ? note : ['A model identified for this topic still needs to be acquired.'] };
+    if (segment.coverage_gap === 'no_suitable_asset') return { heading: 'No suitable model identified', details: note.length ? note : ['This topic has no suitable model for its learning objective.'] };
+    return { heading: 'Curriculum mapping needed', details: ['This topic has no explicit model link.', ...note] };
+  }
+  const byId = new Map(assets.map((asset) => [asset.asset_id, asset]));
+  const mapped = segment.asset_mappings.map((mapping) => ({ mapping, asset: byId.get(mapping.asset_id) }));
+  if (mode === 'published') {
+    const publishedLinks = mapped.filter(({ asset }) => asset && isPublished(asset));
+    const mappingPending = !segment.airs_segment_id || segment.review_status !== 'approved' ||
+      !publishedLinks.some(({ mapping }) => mapping.review_status === 'approved');
+    return { heading: 'Publication pending', details: [
+      ...(!publishedLinks.length ? ['A mapped model still needs production approval.'] : []),
+      ...(mappingPending ? ['This topic needs an approved curriculum link to a published model.'] : []),
+    ] };
+  }
+  const holds = [...new Set(mapped.map(({ asset }) => draftHold(asset)))];
+  return { heading: holds.length === 1 ? reviewReasons[holds[0]].heading : 'Mapped models need review',
+    details: [...holds.map((hold) => reviewReasons[hold].detail), ...note] };
+}
+
 export function filterAssets(assets: Asset[], filters: { search: string; subject: string; variant: string }): Asset[] {
   const query = tokens(filters.search);
   return assets.filter((asset) => {

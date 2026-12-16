@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { baselineFor, candidateFor, filterAssets, isPublished, recommend, reviewLabel } from '../lib/catalog';
+import { baselineFor, candidateFor, explainEmptyRecommendations, filterAssets, isPublished, recommend, reviewLabel } from '../lib/catalog';
 import type { Segment } from '../lib/types';
 import { asset, version } from './helpers';
 
@@ -19,6 +19,43 @@ test('unrelated or absent text produces no forced recommendation and exact tag m
   for (const text of ['', 'How do hormones coordinate animals?', 'A model for this topic']) assert.equal(recommend([prism], [], { segmentId: null, text }).length, 0);
   const [match] = recommend([prism], [], { segmentId: null, text: 'Refraction' });
   assert.equal(match.basis, 'keywords'); assert.match(match.reason, /refraction/);
+});
+
+test('empty draft topics distinguish acquisition gaps, suitability and missing links without using keywords', () => {
+  const model = asset();
+  const segment: Segment = { draft_segment_id: 'draft', airs_segment_id: null, title: 'Prism', review_status: 'pending',
+    coverage_note: null, asset_mappings: [] };
+  assert.equal(explainEmptyRecommendations([model], segment, '', 'draft').heading, 'Curriculum mapping needed');
+  assert.equal(explainEmptyRecommendations([model], { ...segment, coverage_gap: 'no_suitable_asset' }, '', 'draft').heading, 'No suitable model identified');
+  const missing = { ...segment, coverage_gap: 'missing_acquisition' as const, coverage_note: 'The selected model awaits delivery.' };
+  assert.deepEqual(explainEmptyRecommendations([model], missing, '', 'draft'),
+    { heading: 'Acquisition pending', details: ['The selected model awaits delivery.'] });
+  assert.equal(recommend([model], [segment], { segmentId: 'draft', text: 'prism' }).length, 0);
+  assert.equal(recommend([model], [segment], { segmentId: null, text: 'prism' }).length, 1);
+  assert.equal(explainEmptyRecommendations([model], undefined, 'unmatched', 'draft').heading, 'No keyword match');
+});
+
+test('mapped empty topics distinguish unavailable, failed, pending and unselected local versions', () => {
+  const model = asset();
+  const local = model.versions[0];
+  const segment: Segment = { draft_segment_id: 'draft', airs_segment_id: null, title: 'Prism', review_status: 'pending',
+    coverage_note: null, asset_mappings: [{ asset_id: model.asset_id, relevance: 'primary', rationale: '' }] };
+  const heading = (assets = [model]) => explainEmptyRecommendations(assets, segment, '', 'draft').heading;
+  assert.equal(heading([]), 'Mapped model unavailable');
+  local.file_state = 'missing';
+  assert.equal(heading(), 'Mapped model unavailable');
+  local.file_state = 'current';
+  const passing = local.technical_validation;
+  local.technical_validation = { status: 'failed', errors: 1 };
+  model.delivery_candidate = null;
+  assert.equal(heading(), 'Model validation failed');
+  local.technical_validation = { status: 'review', warnings: 1 };
+  assert.equal(heading(), 'Technical review needed');
+  local.technical_validation = passing;
+  assert.equal(heading(), 'Delivery version needs review');
+  const published = explainEmptyRecommendations([model], segment, '', 'published');
+  assert.equal(published.heading, 'Publication pending');
+  assert.equal(published.details.length, 2);
 });
 
 test('candidate selection never substitutes smaller rejected or failed variants', () => {

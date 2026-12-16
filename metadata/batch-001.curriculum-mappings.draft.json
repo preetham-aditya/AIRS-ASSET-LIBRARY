@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "draft_revision": 2,
+  "draft_revision": 3,
   "batch_id": "BATCH-001",
   "curriculum": "NCERT",
   "grade": 10,
   "subject": "Science",
   "chapter": "Control and Coordination",
-  "scope": "Proposed NCERT teaching segments for the local draft library. BATCH-001 pilot segments retain their context. BATCH-002 segments specify their own grade and chapter, including clearly marked enrichment. Textbook edition, segment links and curriculum approval are pending.",
+  "scope": "Proposed NCERT teaching segments for the local draft library. BATCH-001 segments retain the pilot context. BATCH-002 and BATCH-003 segments specify their own subject, grade and chapter. Textbook edition, AIRS segment links and curriculum approval are pending.",
   "segments": [
     {
       "draft_segment_id": "pilot-control-coordination-nervous-tissue",
@@ -119,6 +119,7 @@
       "title": "Coordination in plants and tropic movements",
       "review_status": "pending",
       "asset_mappings": [],
+      "coverage_gap": "no_suitable_asset",
       "coverage_note": "No sufficiently direct model in pilot batch; do not force recommendations."
     },
     {
@@ -126,8 +127,15 @@
       "airs_segment_id": null,
       "title": "Hormones in animals",
       "review_status": "pending",
-      "asset_mappings": [],
-      "coverage_note": "No sufficiently direct model in pilot batch; do not force recommendations."
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0008",
+          "relevance": "supporting",
+          "rationale": "Locates human endocrine glands as an example of animal hormonal coordination. Hormone actions and feedback require separate explanation.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
     },
     {
       "draft_segment_id": "draft-ncert-5-milk-teeth",
@@ -818,6 +826,352 @@
           "asset_id": "AIRS-0014",
           "relevance": "supporting",
           "rationale": "Provides context for the distribution of lymph vessels and nodes.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-motor-exterior",
+      "airs_segment_id": null,
+      "title": "Electric motors as an application of magnetic torque",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "Physics",
+      "chapter": "Moving Charges and Magnetism",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0026",
+          "relevance": "supporting",
+          "rationale": "Identify the housing, leads and separate output shaft of a real-world motor.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-generator-exterior",
+      "airs_segment_id": null,
+      "title": "Generator hardware and electromagnetic induction",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "Physics",
+      "chapter": "Electromagnetic Induction",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0027",
+          "relevance": "supporting",
+          "rationale": "Locate the exterior stator frame, coupling, cooler and terminal box on industrial equipment.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-steam-engine-cutaway",
+      "airs_segment_id": null,
+      "title": "Steam engine components and energy conversion",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Physics",
+      "chapter": "Thermodynamics",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0028",
+          "relevance": "supporting",
+          "rationale": "Use the cutaway to locate the cylinder, piston, slide valve and crank in a heat-engine example.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-liebig-condenser",
+      "airs_segment_id": null,
+      "title": "Water-cooled condensation in distillation",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Chemistry",
+      "chapter": "Organic Chemistry – Some Basic Principles and Techniques",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0029",
+          "relevance": "primary",
+          "rationale": "Identify the vapour tube, cooling jacket and hose connections on a condenser.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-buchner-filtration",
+      "airs_segment_id": null,
+      "title": "Büchner funnel and filter flask",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Chemistry",
+      "chapter": "Organic Chemistry – Some Basic Principles and Techniques",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0030",
+          "relevance": "supporting",
+          "rationale": "Identify the perforated plate, funnel, adapter and side-arm flask in a vacuum-filtration example.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-10-ph-meter",
+      "airs_segment_id": null,
+      "title": "pH scale and measuring equipment",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "subject": "Chemistry",
+      "chapter": "Acids, Bases and Salts",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0031",
+          "relevance": "supporting",
+          "rationale": "Recognise the electrode, beaker and readout of a benchtop pH meter.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-8-platonic-solids",
+      "airs_segment_id": null,
+      "title": "Faces, edges and vertices of regular solids",
+      "curriculum": "NCERT",
+      "grade": 8,
+      "subject": "Mathematics",
+      "chapter": "Exploring Some Geometric Themes",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0032",
+          "relevance": "supporting",
+          "rationale": "Compare the five displayed regular solids as enrichment for identifying faces, edges and vertices.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-xyz-axes",
+      "airs_segment_id": null,
+      "title": "Three-dimensional coordinate axes",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Mathematics",
+      "chapter": "Introduction to Three Dimensional Geometry",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0033",
+          "relevance": "supporting",
+          "rationale": "Use the three coloured axes as a qualitative orientation aid before introducing coordinate notation.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-cone-ellipse-section",
+      "airs_segment_id": null,
+      "title": "An ellipse as a section of a cone",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Mathematics",
+      "chapter": "Conic Sections",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0034",
+          "relevance": "primary",
+          "rationale": "Show a fixed oblique cut through a cone as one example of an ellipse.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-8-hexagonal-prism-net",
+      "airs_segment_id": null,
+      "title": "A hexagonal prism and its net",
+      "curriculum": "NCERT",
+      "grade": 8,
+      "subject": "Mathematics",
+      "chapter": "Exploring Some Geometric Themes",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0035",
+          "relevance": "primary",
+          "rationale": "Connect the fixed net to the faces of the solid and count its lateral faces and bases.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-earth-interior",
+      "airs_segment_id": null,
+      "title": "Major layers of Earth’s interior",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Geography",
+      "chapter": "Interior of the Earth",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0036",
+          "relevance": "primary",
+          "rationale": "Use the cutaway to identify the relative order of the major layers.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-volcano-section",
+      "airs_segment_id": null,
+      "title": "Volcanic chambers, conduits and deposits",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Geography",
+      "chapter": "Interior of the Earth",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0037",
+          "relevance": "primary",
+          "rationale": "Locate the chamber, conduit and layered deposits in a schematic volcano.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-subduction",
+      "airs_segment_id": null,
+      "title": "Oceanic–continental plate convergence",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Geography",
+      "chapter": "Distribution of Oceans and Continents",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0038",
+          "relevance": "primary",
+          "rationale": "Trace the oceanic plate beneath a continental plate in a schematic convergent boundary.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-river-bend",
+      "airs_segment_id": null,
+      "title": "Erosion and deposition around a river bend",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Geography",
+      "chapter": "Landforms and their Evolution",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0039",
+          "relevance": "supporting",
+          "rationale": "Compare the outer bank with the inner point bar in one bend of a river.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-12-gandhara-buddha",
+      "airs_segment_id": null,
+      "title": "Gandharan sculpture and Buddhist visual culture",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "subject": "History",
+      "chapter": "Thinkers, Beliefs and Buildings",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0040",
+          "relevance": "supporting",
+          "rationale": "Examine the museum scan as material-culture evidence for Gandharan Buddhist sculpture.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-shiva-nataraja",
+      "airs_segment_id": null,
+      "title": "Chola bronzes and Nataraja iconography",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Fine Arts",
+      "chapter": "Indian Bronze Sculpture",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0041",
+          "relevance": "primary",
+          "rationale": "Examine the pose, surviving attributes and casting details of a conserved museum bronze.",
+          "review_status": "pending"
+        }
+      ],
+      "coverage_note": null
+    },
+    {
+      "draft_segment_id": "draft-ncert-11-computer-hardware-and-storage",
+      "airs_segment_id": null,
+      "title": "Computer hardware and secondary storage",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "subject": "Computer Science",
+      "chapter": "Computer System",
+      "acquisition_batch": "BATCH-003",
+      "review_status": "pending",
+      "asset_mappings": [
+        {
+          "asset_id": "AIRS-0042",
+          "relevance": "primary",
+          "rationale": "Identify the CPU socket, memory and expansion slots, and connectors on a generic ATX motherboard.",
+          "review_status": "pending"
+        },
+        {
+          "asset_id": "AIRS-0043",
+          "relevance": "supporting",
+          "rationale": "Identify the platter, spindle and read/write arm as components of magnetic secondary storage.",
           "review_status": "pending"
         }
       ],

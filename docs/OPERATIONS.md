@@ -12,6 +12,8 @@ For model/metadata changes, run `python scripts/ingestion/ingest.py` and read `r
 
 The configured mapping document can define `curriculum`, `grade`, `subject` and `chapter` on each segment. Segments without overrides use the document defaults. Reference the same asset ID from each relevant segment and give each link its own relevance, reason and review status. Keep proposed mappings pending with local draft IDs until the textbook edition and AIRS segment links are reviewed.
 
+For unmapped topics, set `coverage_gap` to `missing_acquisition` when a known candidate still needs to be obtained, or `no_suitable_asset` when the learning objective lacks a suitable model. `coverage_note` can give readers additional evidence or context. Once a model is mapped, the workbench explains delivery holds using the catalog and validation state. Free-text search remains separate from topic recommendations.
+
 Technical facts come from files and validation reports. Educational concepts, limitations, provenance and curriculum mappings come from curated input. Browser reviews identify exact bytes. Generated metadata merges these inputs and can be rebuilt.
 
 ## Import an acquisition batch

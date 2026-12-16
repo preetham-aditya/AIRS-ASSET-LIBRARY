@@ -1243,7 +1243,15 @@
         "publisher_observation_date": "2026-12-15",
         "publisher_checksum_matched": false,
         "airs_rights_review": "pending"
-      }
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0022/placenta.zero-area-6cc1142de489.repaired.glb",
+          "sha256": "7e01739b4cb5d296ab185fb3f8d1c9d5f9a666d3f73b9fe8c785bf038b9bad64",
+          "visual_review": "pending",
+          "notes": "Removed four zero-area triangles and their four invalid vertices from one umbilical-artery primitive. All remaining triangle attributes and decoded scene bounds match the original. Review against the original before selection."
+        }
+      ]
     },
     {
       "asset_id": "AIRS-0023",
@@ -1400,6 +1408,998 @@
         "publisher_checksum_matched": false,
         "airs_rights_review": "pending"
       }
+    },
+    {
+      "asset_id": "AIRS-0026",
+      "title": "Electric Motor",
+      "description": "Identify motor housing, terminals and shaft as real-world context.",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "chapter": "Moving Charges and Magnetism",
+      "subject": "Physics",
+      "concepts": [
+        "Motor as an application of magnetic torque",
+        "Electrical-to-mechanical energy conversion"
+      ],
+      "tags": [
+        "Motor as an application of magnetic torque",
+        "Electrical-to-mechanical energy conversion"
+      ],
+      "educational_limitations": "Static exterior model for real-world context. The shaft is a separate mesh node. The GLB has no animation, internal coil, magnetic field, commutator, or torque demonstration.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "electric-motor.glb",
+        "sha256": "fb7316175893ad452b7505a1d032320e08a511ae893dfdfb876e490f943eac98",
+        "programmatic_preferred": true,
+        "reported_subject": "Physics",
+        "reported_interaction_type": "Separate rotatable output shaft reported; no magnetic-field or torque simulation."
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/vehicles/electric-motor/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/vehicles/electric-motor/",
+      "download_page_url": "https://grab3d.com/models/vehicles/electric-motor/",
+      "direct_download_url": "https://grab3d.com/dl/electric-motor/electric-motor.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0026/electric-motor.tangents-fb7316175893.repaired.glb",
+          "sha256": "75e1351d93271c4abdaee259a95e38d5f60bc5e735696d300f81e84ccbd20bfe",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0027",
+      "title": "Two-pole generator on base",
+      "description": "Recognize industrial generator casing, cooling and shaft coupling.",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "chapter": "Electromagnetic Induction",
+      "subject": "Physics",
+      "concepts": [
+        "AC generation",
+        "Mechanical-to-electrical energy conversion"
+      ],
+      "tags": [
+        "AC generation",
+        "Mechanical-to-electrical energy conversion"
+      ],
+      "educational_limitations": "Static industrial exterior with a base and housing details. Electrical induction, internal windings, a working rotor and power generation require separate teaching material.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "two-pole-generator-on-base.glb",
+        "sha256": "5f762770478cf7de9c0717085b55888a96c5892b23d698e422f1e78e133d0d74",
+        "programmatic_preferred": true,
+        "reported_subject": "Physics",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/two-pole-generator-on-base-ff34cebb",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/two-pole-generator-on-base-ff34cebb",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/two-pole-generator-on-base-ff34cebb",
+      "direct_download_url": "https://www.innerscene.com/api/library/two-pole-generator-on-base-ff34cebb/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0028",
+      "title": "Steam engine cutaway (piston, slide valve, crank)",
+      "description": "Inspect piston, steam chest and crank for heat-engine context.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Thermodynamics",
+      "subject": "Physics",
+      "concepts": [
+        "Heat engines",
+        "Heat-to-work conversion",
+        "Piston and crank"
+      ],
+      "tags": [
+        "Heat engines",
+        "Heat-to-work conversion",
+        "Piston and crank"
+      ],
+      "educational_limitations": "Static mechanism; no pressure, temperature, timing or thermodynamic-cycle simulation.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "steam-engine-cutaway-piston-slide-valve-crank.glb",
+        "sha256": "f497ada3e153039efcb1469398d7f2de729cc98b2db8355de0dbab22b38f721c",
+        "programmatic_preferred": false,
+        "reported_subject": "Physics",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/steam-engine-cutaway-piston-slide-valve-crank-269231ee",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/steam-engine-cutaway-piston-slide-valve-crank-269231ee",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/steam-engine-cutaway-piston-slide-valve-crank-269231ee",
+      "direct_download_url": "https://www.innerscene.com/api/library/steam-engine-cutaway-piston-slide-valve-crank-269231ee/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0029",
+      "title": "Liebig condenser 400 mm",
+      "description": "Reusable condenser component for a textbook-aligned distillation assembly.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Organic Chemistry – Some Basic Principles and Techniques",
+      "subject": "Chemistry",
+      "concepts": [
+        "Distillation",
+        "Condensation",
+        "Water-jacketed condenser"
+      ],
+      "tags": [
+        "Distillation",
+        "Condensation",
+        "Water-jacketed condenser"
+      ],
+      "educational_limitations": "Component only, not a complete apparatus; confirm inner tube and cooling-water path. No fluid or thermal behavior.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "liebig-condenser-400-mm.glb",
+        "sha256": "4a137975f6bfaee8f5c916ac0763b13063b3ba707e3b3b5cee8f01361549a102",
+        "programmatic_preferred": false,
+        "reported_subject": "Chemistry",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/liebig-condenser-400-mm-273de0eb",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/liebig-condenser-400-mm-273de0eb",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/liebig-condenser-400-mm-273de0eb",
+      "direct_download_url": "https://www.innerscene.com/api/library/liebig-condenser-400-mm-273de0eb/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0030",
+      "title": "Porcelain Buchner funnel on filter flask",
+      "description": "Recognize filtration apparatus distinct from existing gravity funnel.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Organic Chemistry – Some Basic Principles and Techniques",
+      "subject": "Chemistry",
+      "concepts": [
+        "Purification",
+        "Filtration",
+        "Vacuum filtration enrichment"
+      ],
+      "tags": [
+        "Purification",
+        "Filtration",
+        "Vacuum filtration enrichment"
+      ],
+      "educational_limitations": "Static partial setup with a cutaway funnel, filter flask and short hose at the barb. A vacuum source, operation and flow are absent.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "porcelain-buchner-funnel-on-filter-flask.glb",
+        "sha256": "41820fd0f1313ae992816904b7b6301b8fb3dba4422aca89288a6a5ee9f5d7a6",
+        "programmatic_preferred": false,
+        "reported_subject": "Chemistry",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/porcelain-buchner-funnel-on-filter-flask-69b1dc11",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/porcelain-buchner-funnel-on-filter-flask-69b1dc11",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/porcelain-buchner-funnel-on-filter-flask-69b1dc11",
+      "direct_download_url": "https://www.innerscene.com/api/library/porcelain-buchner-funnel-on-filter-flask-69b1dc11/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0031",
+      "title": "PH meter",
+      "description": "Identify electrode and display; contextualize pH measurement.",
+      "curriculum": "NCERT",
+      "grade": 10,
+      "chapter": "Acids, Bases and Salts",
+      "subject": "Chemistry",
+      "concepts": [
+        "pH scale",
+        "Acidity/basicity",
+        "Instrumental measurement enrichment"
+      ],
+      "tags": [
+        "pH scale",
+        "Acidity/basicity",
+        "Instrumental measurement enrichment"
+      ],
+      "educational_limitations": "Fixed display pH 7.01, not responsive to solution; heavy relative to purpose. Verify electrode and optimize.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "ph-meter.glb",
+        "sha256": "16375be48cab6f3423bf5b42d539681101de1171db5c555375806373ddce46cc",
+        "programmatic_preferred": false,
+        "reported_subject": "Chemistry",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/ph-meter-6b82ce0d",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/ph-meter-6b82ce0d",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/ph-meter-6b82ce0d",
+      "direct_download_url": "https://www.innerscene.com/api/library/ph-meter-6b82ce0d/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0031/ph-meter.tangents-16375be48cab.repaired.glb",
+          "sha256": "a97dac2472c093a37682e904f699a370f160e6bd8992d02bfa1b841b42279b96",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0032",
+      "title": "Platonic Solids Set",
+      "description": "Compare all five regular solids in one teaching set.",
+      "curriculum": "NCERT",
+      "grade": 8,
+      "chapter": "Exploring Some Geometric Themes",
+      "subject": "Mathematics",
+      "concepts": [
+        "Regular polyhedra",
+        "Faces, edges, vertices",
+        "Euler relation enrichment"
+      ],
+      "tags": [
+        "Regular polyhedra",
+        "Faces, edges, vertices",
+        "Euler relation enrichment"
+      ],
+      "educational_limitations": "Static set on display board, no measurable/interactive counting established. Platonic classification is enrichment.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "platonic-solids.glb",
+        "sha256": "8c2d889931b97bee6d74c1b8da974e7a2f87c1b73d662b10919f4b62ef17059f",
+        "programmatic_preferred": true,
+        "reported_subject": "Mathematics",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/props/platonic-solids/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/props/platonic-solids/",
+      "download_page_url": "https://grab3d.com/models/props/platonic-solids/",
+      "direct_download_url": "https://grab3d.com/dl/platonic-solids/platonic-solids.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0032/platonic-solids.tangents-8c2d889931b9.repaired.glb",
+          "sha256": "5bd091a681c693b38941fd8ce132b735961e01d7dda93cb10a7b206f4d509322",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0033",
+      "title": "XYZ Axis Model",
+      "description": "Visual anchor for spatial coordinates.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Introduction to Three Dimensional Geometry",
+      "subject": "Mathematics",
+      "concepts": [
+        "Three coordinate axes",
+        "Origin",
+        "Positive and negative directions"
+      ],
+      "tags": [
+        "Three coordinate axes",
+        "Origin",
+        "Positive and negative directions"
+      ],
+      "educational_limitations": "No axis labels or numerical graduations; base and perspective can obscure origin. Not suitable for plotting actual coordinates without reconstruction.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "xyz-axis.glb",
+        "sha256": "a862c80ebb836a3a22b2d854c119cbde7b0b3dbcef3b63a760261adc8c3dd4c1",
+        "programmatic_preferred": true,
+        "reported_subject": "Mathematics",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/props/xyz-axis/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/props/xyz-axis/",
+      "download_page_url": "https://grab3d.com/models/props/xyz-axis/",
+      "direct_download_url": "https://grab3d.com/dl/xyz-axis/xyz-axis.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0033/xyz-axis.tangents-a862c80ebb83.repaired.glb",
+          "sha256": "5675fae91fdcd4e3f6a17e8f47cc14c621edc1a025aad9e44141e7587050e7f8",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0034",
+      "title": "Cone Model",
+      "description": "Show a cone cut obliquely and the shape of the section.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Conic Sections",
+      "subject": "Mathematics",
+      "concepts": [
+        "Oblique plane section",
+        "Ellipse",
+        "Conic section"
+      ],
+      "tags": [
+        "Oblique plane section",
+        "Ellipse",
+        "Conic section"
+      ],
+      "educational_limitations": "Single fixed ellipse example, not a double-napped cone or adjustable slicing plane.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "cone-model.glb",
+        "sha256": "bb800d2e70bfd7d76152b2871008bc80f4299d4f1a208467551c038ca27fa22c",
+        "programmatic_preferred": true,
+        "reported_subject": "Mathematics",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/props/cone-model/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/props/cone-model/",
+      "download_page_url": "https://grab3d.com/models/props/cone-model/",
+      "direct_download_url": "https://grab3d.com/dl/cone-model/cone-model.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0034/cone-model.tangents-bb800d2e70bf.repaired.glb",
+          "sha256": "3526b51e4e1238a1d927e88c96ae2f3144f143679fcc49aea3589b16ec213748",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0035",
+      "title": "Hexagonal Prism",
+      "description": "Compare a hexagonal prism and its unfolded net.",
+      "curriculum": "NCERT",
+      "grade": 8,
+      "chapter": "Exploring Some Geometric Themes",
+      "subject": "Mathematics",
+      "concepts": [
+        "Prism",
+        "Solid nets",
+        "Faces and edges"
+      ],
+      "tags": [
+        "Prism",
+        "Solid nets",
+        "Faces and edges"
+      ],
+      "educational_limitations": "Fixed net beside fixed solid; no folding animation or measurements verified. Distinct from optical prism.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "hexagonal-prism.glb",
+        "sha256": "0d368512decb6d4219b3c04024de486c70a9ec6678f70a6aae83be42660849a9",
+        "programmatic_preferred": true,
+        "reported_subject": "Mathematics",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/props/hexagonal-prism/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/props/hexagonal-prism/",
+      "download_page_url": "https://grab3d.com/models/props/hexagonal-prism/",
+      "direct_download_url": "https://grab3d.com/dl/hexagonal-prism/hexagonal-prism.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0035/hexagonal-prism.tangents-0d368512decb.repaired.glb",
+          "sha256": "55627565c2b8cb1ff3f6fb0ab67b6ff292a117a4cae86ea6ad9a9963b2e1f391",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0036",
+      "title": "Earth Layers",
+      "description": "Explore the four main internal layers through a cutaway.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Interior of the Earth",
+      "subject": "Geography",
+      "concepts": [
+        "Crust",
+        "Mantle",
+        "Outer core",
+        "Inner core"
+      ],
+      "tags": [
+        "Crust",
+        "Mantle",
+        "Outer core",
+        "Inner core"
+      ],
+      "educational_limitations": "Stylized globe; thicknesses not measured or claimed to scale. No labels or seismic evidence simulation.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "earth-layers.glb",
+        "sha256": "ac832d42ae31e0017b9896c56e02cb7c0030309be52f7c3e2b4740147c3bf4b8",
+        "programmatic_preferred": false,
+        "reported_subject": "Geography and Earth Science",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/props/earth-layers/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/props/earth-layers/",
+      "download_page_url": "https://grab3d.com/models/props/earth-layers/",
+      "direct_download_url": "https://grab3d.com/dl/earth-layers/earth-layers.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0036/earth-layers.tangents-ac832d42ae31.repaired.glb",
+          "sha256": "29e3840a7c1b5cc6d2a90874c88ad0d12baba1ec9a11706900bacdf7a9531dee",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
+    },
+    {
+      "asset_id": "AIRS-0037",
+      "title": "Volcano cross-section model",
+      "description": "Identify internal and external volcano features.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Interior of the Earth",
+      "subject": "Geography",
+      "concepts": [
+        "Stratovolcano",
+        "Magma chamber",
+        "Conduit",
+        "Crater"
+      ],
+      "tags": [
+        "Stratovolcano",
+        "Magma chamber",
+        "Conduit",
+        "Crater"
+      ],
+      "educational_limitations": "Generic schematic; no eruption, scale or real-site survey; not all volcano types.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "volcano-cross-section-model.glb",
+        "sha256": "98a88a46a40b0da3308d97bf17ac3351559ae0c21658ba1080d035eeef71ae77",
+        "programmatic_preferred": false,
+        "reported_subject": "Geography and Earth Science",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/volcano-cross-section-model-344b22a9",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/volcano-cross-section-model-344b22a9",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/volcano-cross-section-model-344b22a9",
+      "direct_download_url": "https://www.innerscene.com/api/library/volcano-cross-section-model-344b22a9/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0038",
+      "title": "Tectonic plates subduction block model",
+      "description": "Explain oceanic plate descent below a continent.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Distribution of Oceans and Continents",
+      "subject": "Geography",
+      "concepts": [
+        "Convergent boundary",
+        "Oceanic and continental lithosphere",
+        "Subduction"
+      ],
+      "tags": [
+        "Convergent boundary",
+        "Oceanic and continental lithosphere",
+        "Subduction"
+      ],
+      "educational_limitations": "One convergence schematic, not divergent or transform boundaries; static and unlabelled.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "tectonic-plates-subduction-block-model.glb",
+        "sha256": "04ab7b86477ac45e3f452a14c0be1484242d83a8782c0600aaa655e947f6e161",
+        "programmatic_preferred": false,
+        "reported_subject": "Geography and Earth Science",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/tectonic-plates-subduction-block-model-89cc0bbb",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/tectonic-plates-subduction-block-model-89cc0bbb",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/tectonic-plates-subduction-block-model-89cc0bbb",
+      "direct_download_url": "https://www.innerscene.com/api/library/tectonic-plates-subduction-block-model-89cc0bbb/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0039",
+      "title": "River bend segment",
+      "description": "Compare cut bank and point bar in a river bend.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Landforms and their Evolution",
+      "subject": "Geography",
+      "concepts": [
+        "Running water",
+        "Outer-bank erosion",
+        "Inner-bank deposition",
+        "Meanders"
+      ],
+      "tags": [
+        "Running water",
+        "Outer-bank erosion",
+        "Inner-bank deposition",
+        "Meanders"
+      ],
+      "educational_limitations": "One bend, no complete meander loop, oxbow sequence or flow simulation. Optimize heavy model.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "river-bend-segment.glb",
+        "sha256": "bc149263b1f958810a7d66c9bca3a100c77feb80c585f825d8111e28bb907357",
+        "programmatic_preferred": false,
+        "reported_subject": "Geography and Earth Science",
+        "reported_interaction_type": "Static geometry; no functional simulation established."
+      },
+      "reported_source": "Innerscene 3D Parts Library",
+      "source_url": "https://www.innerscene.com/tools/library/3d-parts/river-bend-segment-44954bb1",
+      "creator": "Innerscene – original model",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://www.innerscene.com/tools/library/3d-parts/river-bend-segment-44954bb1",
+      "download_page_url": "https://www.innerscene.com/tools/library/3d-parts/river-bend-segment-44954bb1",
+      "direct_download_url": "https://www.innerscene.com/api/library/river-bend-segment-44954bb1/download",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0040",
+      "title": "3rd C CE Gandhara Buddha",
+      "description": "Inspect a documented museum sculpture rather than an invented stupa reconstruction.",
+      "curriculum": "NCERT",
+      "grade": 12,
+      "chapter": "Thinkers, Beliefs and Buildings",
+      "subject": "History",
+      "concepts": [
+        "Buddhist sculpture",
+        "Gandharan artistic traditions",
+        "Material sources for history"
+      ],
+      "tags": [
+        "Buddhist sculpture",
+        "Gandharan artistic traditions",
+        "Material sources for history"
+      ],
+      "educational_limitations": "Scan of one museum object for cultural context. Stupa architecture, place of discovery and historical interpretation require separate references.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "3rd_c_ce_gandhara_buddha.glb",
+        "sha256": "b6d2cc719c2e91c0fb316619731680d2cd0160d707ea8045c9d545b3edb7c95c",
+        "programmatic_preferred": false,
+        "reported_subject": "History and Social Science",
+        "reported_interaction_type": "Static geometry; no functional simulation established.",
+        "provenance_reference_url": "https://collections.artsmia.org/art/6161/buddha-pakistan",
+        "conversion_performed": false
+      },
+      "reported_source": "Sketchfab / Minneapolis Institute of Art",
+      "source_url": "https://sketchfab.com/3d-models/3rd-c-ce-gandhara-buddha-1cd1470645334a76ae23b755b53fb736",
+      "creator": "Minneapolis Institute of Art (@artsmia)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://sketchfab.com/3d-models/3rd-c-ce-gandhara-buddha-1cd1470645334a76ae23b755b53fb736",
+      "download_page_url": "https://sketchfab.com/3d-models/3rd-c-ce-gandhara-buddha-1cd1470645334a76ae23b755b53fb736",
+      "direct_download_url": null,
+      "attribution": "3rd C CE Gandhara Buddha by Minneapolis Institute of Art. https://sketchfab.com/3d-models/3rd-c-ce-gandhara-buddha-1cd1470645334a76ae23b755b53fb736 | https://creativecommons.org/publicdomain/zero/1.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_museum_native_glb",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": false,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0041",
+      "title": "Shiva Nataraja (after conservation), c. 1100 CE",
+      "description": "Study documented bronze art and historical material culture.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Indian Bronze Sculpture",
+      "subject": "Fine Arts",
+      "concepts": [
+        "Chola-era bronze sculpture",
+        "Lost-wax tradition",
+        "Iconography"
+      ],
+      "tags": [
+        "Chola-era bronze sculpture",
+        "Lost-wax tradition",
+        "Iconography"
+      ],
+      "educational_limitations": "Museum scan of the conserved object. The ring of fire is missing from the sculpture. Use a separate reference to discuss the complete iconography.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "shiva_nataraja_after_conservation_c._1100_ce.glb",
+        "sha256": "904971d7ed381e9fea71e17dd9d433a80829339275a0610be4a67412bf1b3fe8",
+        "programmatic_preferred": false,
+        "reported_subject": "History and Social Science",
+        "reported_interaction_type": "Static geometry; no functional simulation established.",
+        "provenance_reference_url": "https://collections.artsmia.org/art/376/shiva-nataraja-india",
+        "conversion_performed": false
+      },
+      "reported_source": "Sketchfab / Minneapolis Institute of Art",
+      "source_url": "https://sketchfab.com/3d-models/shiva-nataraja-after-conservation-c-1100-ce-5bc151d954f74b238079726bf2205c23",
+      "creator": "Minneapolis Institute of Art (@artsmia)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://sketchfab.com/3d-models/shiva-nataraja-after-conservation-c-1100-ce-5bc151d954f74b238079726bf2205c23",
+      "download_page_url": "https://sketchfab.com/3d-models/shiva-nataraja-after-conservation-c-1100-ce-5bc151d954f74b238079726bf2205c23",
+      "direct_download_url": null,
+      "attribution": "Shiva Nataraja (after conservation), c. 1100 CE by Minneapolis Institute of Art. https://sketchfab.com/3d-models/shiva-nataraja-after-conservation-c-1100-ce-5bc151d954f74b238079726bf2205c23 | https://creativecommons.org/publicdomain/zero/1.0/ | Source GLB copied unchanged.",
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_museum_native_glb",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": false,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0042",
+      "title": "Motherboard",
+      "description": "Identify major computer-board components and their physical relationships.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Computer System",
+      "subject": "Computer Science",
+      "concepts": [
+        "Computer hardware",
+        "CPU socket",
+        "Memory slots",
+        "Expansion and storage connectors"
+      ],
+      "tags": [
+        "Computer hardware",
+        "CPU socket",
+        "Memory slots",
+        "Expansion and storage connectors"
+      ],
+      "educational_limitations": "Generic ATX layout with visible sockets, slots and connectors. It provides a static identification exercise. Use separate material for electrical circuitry and component operation.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "motherboard.glb",
+        "sha256": "10d0db77354f90cc2e72178f4f69393e5f24677afdfba7f93cecb30f5d771a41",
+        "programmatic_preferred": false,
+        "reported_subject": "Computer Science and Technology",
+        "method": "publisher_download_matching_handoff_sha256",
+        "publisher_variant": "full"
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/electronics/motherboard/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/electronics/motherboard/",
+      "download_page_url": "https://grab3d.com/models/electronics/motherboard/",
+      "direct_download_url": "https://grab3d.com/dl/motherboard/motherboard.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      }
+    },
+    {
+      "asset_id": "AIRS-0043",
+      "title": "Hard Drive",
+      "description": "Inspect open HDD and identify lid, platter and read/write arm.",
+      "curriculum": "NCERT",
+      "grade": 11,
+      "chapter": "Computer System",
+      "subject": "Computer Science",
+      "concepts": [
+        "Secondary memory",
+        "Magnetic storage",
+        "Platter and actuator"
+      ],
+      "tags": [
+        "Secondary memory",
+        "Magnetic storage",
+        "Platter and actuator"
+      ],
+      "educational_limitations": "Simplified single-platter hard drive with separate lid and arm objects. Use a separate explanation for magnetic encoding, arm movement and data transfer.",
+      "acquisition_batch": "BATCH-003",
+      "acquisition": {
+        "download": "hard-drive.glb",
+        "sha256": "446d2dd277899072719163f15c3d2f48b3a01893f92d8b4bec5635708478c875",
+        "programmatic_preferred": false,
+        "reported_subject": "Computer Science and Technology",
+        "method": "publisher_download_matching_handoff_sha256",
+        "publisher_variant": "standard"
+      },
+      "reported_source": "Grab3D",
+      "source_url": "https://grab3d.com/models/electronics/hard-drive/",
+      "creator": "Grab3D (publisher)",
+      "reported_license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_evidence_url": "https://grab3d.com/models/electronics/hard-drive/",
+      "download_page_url": "https://grab3d.com/models/electronics/hard-drive/",
+      "direct_download_url": "https://grab3d.com/dl/hard-drive/hard-drive.glb",
+      "attribution": null,
+      "modifications": [],
+      "license_status": "pending_verification",
+      "scientific_review": "pending",
+      "commercial_use_approved": false,
+      "publishable": false,
+      "status": "draft_pending_approval",
+      "source_evidence": {
+        "index": "metadata/source-evidence/BATCH-003/source-evidence-index.json",
+        "publisher_observation": "eligible_publisher_byte_match",
+        "publisher_observation_date": "2026-12-16",
+        "publisher_checksum_matched": true,
+        "license_observed": "CC0-1.0",
+        "airs_rights_review": "pending"
+      },
+      "other_versions": [
+        {
+          "path": "assets/processed/AIRS-0043/hard-drive.tangents-446d2dd27789.repaired.glb",
+          "sha256": "58112f5656511d67f76f944cb8c8570953fb8de2a4e0c7028f097ea851c8dc0f",
+          "visual_review": "pending",
+          "notes": "Added MikkTSpace tangents only to affected normal-mapped primitives. Original buffer bytes, materials, UVs, indexed geometry and scene transforms are preserved. Review against the original before selection."
+        }
+      ]
     }
   ],
   "draft_revision": 1,

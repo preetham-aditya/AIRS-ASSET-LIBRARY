@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ModelViewer from './model-viewer';
-import { baselineFor, candidateFor, eligibleAssets, filterAssets, findSegment, isPublished, isRejected, recommend, reviewLabel, segmentKey } from '../lib/catalog';
+import { baselineFor, candidateFor, eligibleAssets, explainEmptyRecommendations, filterAssets, findSegment, isPublished, isRejected, recommend, reviewLabel, segmentKey } from '../lib/catalog';
 import type { Asset, AssetVersion, LessonItem, LibraryMode, LibrarySnapshot, ModelEvidence, Recommendation, Verdict } from '../lib/types';
 
 const storageKey = 'airs-asset-library.lesson-selection.v1';
@@ -99,6 +99,7 @@ export default function AssetWorkbench() {
   const context = segment ? segment.context ?? data?.context : undefined;
   const suggestions = useMemo(() => data ? recommend(data.assets, data.segments,
     { segmentId: effectiveSegmentId, text: topicText }, mode) : [], [data, effectiveSegmentId, topicText, mode]);
+  const emptySuggestions = suggestions.length ? null : explainEmptyRecommendations(data?.assets ?? [], segment, topicText, mode);
   const available = useMemo(() => data ? eligibleAssets(data.assets, mode) : [], [data, mode]);
   const filtered = useMemo(() => filterAssets(available, { search, subject, variant }), [available, search, subject, variant]);
   const selected = available.find((asset) => asset.asset_id === selectedId) ||
@@ -157,7 +158,8 @@ export default function AssetWorkbench() {
           <section className="model-list" aria-labelledby="suggestions-heading"><div className="section-title"><div><span className="eyebrow">CONTEXTUAL SUGGESTIONS</span><h2 id="suggestions-heading">For this topic segment <span className="count-badge">{suggestions.length}</span></h2></div></div>
             {suggestions.length ? <div className="asset-stack" data-testid="suggestions">{suggestions.map((item) => <AssetCard key={item.asset.asset_id} asset={item.asset} version={item.version} recommendation={item}
               selected={selected?.asset_id === item.asset.asset_id} onSelect={() => setSelectedId(item.asset.asset_id)} />)}</div> :
-              <div className="empty-state" data-testid="suggestions-empty"><Cube /><h3>{mode === 'published' ? 'No published match yet' : 'No direct match yet'}</h3><p>{mode === 'published' ? 'This segment needs published models and approved curriculum mappings before it can show suggestions.' : segment?.coverage_note || (topic ? 'No title or concept tags match this topic. Browse the library or source a model for this curriculum gap.' : 'Describe a topic to look for matching models.')}</p></div>}
+              emptySuggestions && <div className="empty-state" data-testid="suggestions-empty"><Cube /><h3>{emptySuggestions.heading}</h3>
+                {emptySuggestions.details.map((detail) => <p key={detail}>{detail}</p>)}</div>}
             <button type="button" className="browse-button" onClick={() => { setShowAll((current) => !current); setLimit(12); }} aria-expanded={showAll} data-testid="browse-all">
               <span>{showAll ? 'Hide full model list' : 'Load rest of the models'}</span><span aria-hidden="true">{showAll ? '−' : '+'}</span></button>
             {showAll && <section className="all-models" aria-labelledby="all-models-heading"><div className="section-title"><h2 id="all-models-heading">All models <span className="count-badge">{filtered.length}</span></h2></div>
