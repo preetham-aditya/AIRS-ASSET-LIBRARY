@@ -96,6 +96,7 @@ export interface Segment {
   review_status: string;
   asset_mappings: AssetMapping[];
   coverage_note: string | null;
+  coverage_gap?: 'missing_acquisition' | 'no_suitable_asset';
   context?: LibrarySnapshot['context'];
 }
 

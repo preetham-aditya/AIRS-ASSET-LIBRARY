@@ -237,6 +237,8 @@ export async function loadLibrary(root = libraryRoot()): Promise<LibrarySnapshot
       : undefined;
     return { draft_segment_id: draftId, airs_segment_id: airsId, title: text(input.title, key),
       review_status: text(input.review_status, 'pending'), coverage_note: textOrNull(input.coverage_note),
+      ...(input.coverage_gap === 'missing_acquisition' || input.coverage_gap === 'no_suitable_asset'
+        ? { coverage_gap: input.coverage_gap } : {}),
       ...(segmentContext ? { context: segmentContext } : {}),
       asset_mappings: rows(input.asset_mappings).map((row) => ({ asset_id: text(row.asset_id),
         relevance: text(row.relevance, 'supporting'), rationale: text(row.rationale),
