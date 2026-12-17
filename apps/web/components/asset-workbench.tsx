@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ModelViewer from './model-viewer';
-import { baselineFor, candidateFor, eligibleAssets, explainEmptyRecommendations, filterAssets, findSegment, isPublished, isRejected, recommend, reviewLabel, segmentKey } from '../lib/catalog';
-import type { Asset, AssetVersion, LessonItem, LibraryMode, LibrarySnapshot, ModelEvidence, Recommendation, Verdict } from '../lib/types';
+import { baselineFor, candidateFor, filterAssets, findSegment, isRejected, reviewLabel, segmentKey } from '../lib/catalog';
+import type { Asset, AssetVersion, DiscoveryResult, LessonItem, LibraryMode, LibrarySnapshot, ModelEvidence, Recommendation, Verdict } from '../lib/types';
 
 const storageKey = 'airs-asset-library.lesson-selection.v1';
 const mb = (bytes: number) => `${(bytes / 1e6).toFixed(2)} MB`;
@@ -29,7 +29,7 @@ function AssetCard({ asset, version, selected, recommendation, onSelect }: {
       <span className="card-tags"><span className="pill">{asset.subject || 'Unassigned subject'}</span>
         {recommendation?.basis === 'mapping' && <span className="pill subtle">{recommendation.mappingStatus === 'approved' ? 'Reviewed match' : 'Draft match'}</span>}
         {recommendation?.basis === 'keywords' && <span className="pill subtle">Keyword match</span>}
-        {isPublished(asset) ? <span className="pill good">Published</span> : <span className="pill warm">Draft</span>}</span>
+        {asset.publishable ? <span className="pill good">Published</span> : <span className="pill warm">Draft</span>}</span>
     </span>
   </button>;
 }
@@ -49,7 +49,10 @@ async function post(url: string, body: unknown) {
 }
 
 export default function AssetWorkbench() {
-  const [data, setData] = useState<LibrarySnapshot | null>(null);
+  const [data, setData] = useState<(Pick<LibrarySnapshot, 'context' | 'segments'> & { subjects: string[] }) | null>(null);
+  const [reviewData, setReviewData] = useState<LibrarySnapshot | null>(null);
+  const [discovery, setDiscovery] = useState<{ key: string; result?: DiscoveryResult; error?: string } | null>(null);
+  const [refreshId, setRefreshId] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<'library' | 'review'>('library');
@@ -70,13 +73,14 @@ export default function AssetWorkbench() {
   const refresh = useCallback(async () => {
     setRefreshing(true); setLoadError('');
     try {
-      const response = await fetch('/api/library', { cache: 'no-store' });
+      const response = await fetch(`/api/library?view=${tab === 'review' ? 'review' : 'context'}`, { cache: 'no-store' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not load the asset library.');
-      setData(result);
+      if (tab === 'review') setReviewData(result);
+      else { setData(result); setRefreshId((id) => id + 1); }
     } catch (error) { setLoadError(error instanceof Error ? error.message : 'Could not load the asset library.'); }
     finally { setRefreshing(false); }
-  }, []);
+  }, [tab]);
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
@@ -97,27 +101,50 @@ export default function AssetWorkbench() {
   const effectiveSegmentId = segmentId === null && data?.segments.length ? segmentKey(data.segments[0]) : segmentId || null;
   const segment = data ? findSegment(data.segments, effectiveSegmentId) : undefined;
   const context = segment ? segment.context ?? data?.context : undefined;
-  const suggestions = useMemo(() => data ? recommend(data.assets, data.segments,
-    { segmentId: effectiveSegmentId, text: topicText }, mode) : [], [data, effectiveSegmentId, topicText, mode]);
-  const emptySuggestions = suggestions.length ? null : explainEmptyRecommendations(data?.assets ?? [], segment, topicText, mode);
-  const available = useMemo(() => data ? eligibleAssets(data.assets, mode) : [], [data, mode]);
-  const filtered = useMemo(() => filterAssets(available, { search, subject, variant }), [available, search, subject, variant]);
-  const selected = available.find((asset) => asset.asset_id === selectedId) ||
+  const contextQuery = new URLSearchParams({ mode, ...(effectiveSegmentId ? { segment_id: effectiveSegmentId } : { subject }) }).toString();
+  const discoveryQuery = `${contextQuery}&topic_text=${encodeURIComponent(effectiveSegmentId ? '' : topicText)}`;
+  const discoveryKey = `${refreshId}:${discoveryQuery}`;
+  useEffect(() => {
+    if (!data || tab !== 'library') return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/library?view=discovery&${discoveryQuery}`, { signal: controller.signal });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Discovery is unavailable.');
+        if (!controller.signal.aborted) setDiscovery({ key: discoveryKey, result });
+      } catch (error) {
+        if (!controller.signal.aborted) setDiscovery({ key: discoveryKey, error: error instanceof Error ? error.message : 'Discovery is unavailable.' });
+      }
+    }, effectiveSegmentId ? 0 : 180);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [data, tab, discoveryKey, discoveryQuery, effectiveSegmentId]);
+  const currentDiscovery = discovery?.key === discoveryKey ? discovery : null;
+  const suggestions = currentDiscovery?.result?.suggestions ?? [];
+  const remaining = currentDiscovery?.result?.remaining;
+  const emptySuggestions = currentDiscovery?.result?.empty;
+  const filtered = useMemo(() => filterAssets(remaining ?? [], { search, subject: '', variant }), [remaining, search, variant]);
+  const available = [...suggestions.map((item) => item.asset), ...(remaining ?? [])];
+  const selected = available.find((asset) => asset.asset_id === selectedId) ??
     (!selectedId && suggestions.length ? suggestions[0].asset : undefined);
   const selectedVersion = selected ? candidateFor(selected) : undefined;
-  const subjects = [...new Set(available.map((asset) => asset.subject).filter(Boolean))].sort();
-  const variants = [...new Set(available.map((asset) => candidateFor(asset)?.variant).filter((value): value is string => Boolean(value)))].sort();
+  const variants = [...new Set((remaining ?? []).map((asset) => candidateFor(asset)?.variant).filter((value): value is string => Boolean(value)))].sort();
   const topic = segment?.title || topicText.trim();
   const selectedAlready = selected && lessonItems.some((item) => item.asset_id === selected.asset_id &&
-    item.segment_id === effectiveSegmentId && item.topic_text === topic);
+    item.segment_id === effectiveSegmentId && item.topic_text === topic && (effectiveSegmentId || item.subject === subject));
+  const canInsert = mode === 'draft' || suggestions.some(({ asset }) => asset.asset_id === selected?.asset_id);
 
+  function resetDiscovery() {
+    setSelectedId(''); setSearch(''); setVariant(''); setLimit(12); setNotice('');
+  }
   function changeContext(id: string) {
-    setSegmentId(id); setSelectedId(''); setShowAll(false); setNotice('');
+    setSegmentId(id); setShowAll(false); resetDiscovery();
   }
   function addToLesson() {
-    if (!selected || !selectedVersion || !topic || selectedAlready) return;
+    if (!selected || !selectedVersion || !topic || selectedAlready || !canInsert) return;
     setLessonItems((previous) => [...previous, { asset_id: selected.asset_id, path: selectedVersion.path,
-      sha256: selectedVersion.sha256, segment_id: effectiveSegmentId, topic_text: topic }]);
+      sha256: selectedVersion.sha256, segment_id: effectiveSegmentId, topic_text: topic,
+      subject: currentDiscovery?.result?.subject ?? undefined }]);
     setNotice(`${selected.title} added to the lesson plan for “${topic}”.`);
   }
   async function exportLesson() {
@@ -139,58 +166,62 @@ export default function AssetWorkbench() {
     <main className="main-content">
       <div className="page-heading"><div><div className="eyebrow">TEACHING RESOURCES</div><h1>{tab === 'library' ? '3D Asset Library' : 'Visual review workspace'}</h1>
         <p>{tab === 'library' ? 'Find the right model for the moment you teach.' : 'Inspect each version. Keep the original as your reference.'}</p></div>
-        {data && <div className="inventory-summary"><span><strong>{data.assets.length}</strong> assets</span><span><strong>{data.segments.length}</strong> topic segments</span><span><strong>{data.assets.filter(isPublished).length}</strong> published</span></div>}
+        {tab === 'review' && reviewData && <div className="inventory-summary"><span><strong>{reviewData.assets.length}</strong> assets</span><span><strong>{reviewData.segments.length}</strong> topic segments</span></div>}
       </div>
       {loadError && <div className="error-banner" role="alert"><strong>Library unavailable</strong><p>{loadError}</p><button type="button" onClick={() => void refresh()}>Try again</button></div>}
-      {!data && !loadError && <div className="loading-state" role="status"><span className="spinner" />Reading the asset catalog…</div>}
+      {!(tab === 'review' ? reviewData : data) && !loadError && <div className="loading-state" role="status"><span className="spinner" />Reading the asset catalog…</div>}
       {notice && <div className="notice" role="status" data-testid="notice"><span>{notice}</span><button type="button" aria-label="Dismiss notification" onClick={() => setNotice('')}>×</button></div>}
       {data && tab === 'library' && <>
-        <section className="context-bar" aria-labelledby="context-heading"><div className="context-heading"><span className="step-number">01</span><div><h2 id="context-heading">Choose the teaching moment</h2><p>{[context?.curriculum, context?.grade && `Grade ${context.grade}`, context?.chapter].filter(Boolean).join(' · ') || 'Choose or describe a topic segment.'}</p></div></div>
+        <section className="context-bar" aria-labelledby="context-heading"><div className="context-heading"><div><h2 id="context-heading">Choose the teaching moment</h2><p>{[context?.curriculum, context?.grade && `Grade ${context.grade}`, context?.subject || subject, context?.chapter].filter(Boolean).join(' · ') || 'Choose or describe a topic segment.'}</p></div></div>
           <div className="context-fields"><label>Active topic segment<select value={effectiveSegmentId || ''} onChange={(event) => changeContext(event.target.value)} data-testid="context-select">
             {data.segments.map((row) => <option key={segmentKey(row)} value={segmentKey(row)}>{row.context?.grade ? `Grade ${row.context.grade} · ${row.title}` : row.title}</option>)}
             <option value="">Describe a different topic…</option></select></label>
-            <label className="mode-control">Library view<select value={mode} onChange={(event) => { setMode(event.target.value as LibraryMode); setSelectedId(''); }} data-testid="library-mode">
+            <label className="mode-control">Library view<select value={mode} onChange={(event) => { setMode(event.target.value as LibraryMode); resetDiscovery(); }} data-testid="library-mode">
               <option value="draft">Draft workspace</option><option value="published">Published library</option></select></label></div>
-          {!effectiveSegmentId && <label className="custom-topic">Topic description<input value={topicText} onChange={(event) => { setTopicText(event.target.value); setSelectedId(''); }} placeholder="e.g. structure of a neuron" maxLength={2000} data-testid="topic-input" /></label>}
+          {!effectiveSegmentId && <div className="context-fields"><label>Active subject<select value={subject}
+            onChange={(event) => { setSubject(event.target.value); resetDiscovery(); }} data-testid="active-subject">
+            <option value="">Choose a subject</option>{data.subjects.map((row) => <option key={row}>{row}</option>)}</select></label>
+            <label>Topic description<input value={topicText} onChange={(event) => { setTopicText(event.target.value); setSelectedId(''); }} placeholder="e.g. structure of a neuron" maxLength={2000} data-testid="topic-input" /></label></div>}
         </section>
         {mode === 'draft' && <div className="draft-note"><span className="status-dot" /><span><strong>Draft workspace.</strong> Models are available for local planning and review. Source, scientific and curriculum approvals remain separate.</span></div>}
         <div className="library-grid">
           <section className="model-list" aria-labelledby="suggestions-heading"><div className="section-title"><div><span className="eyebrow">CONTEXTUAL SUGGESTIONS</span><h2 id="suggestions-heading">For this topic segment <span className="count-badge">{suggestions.length}</span></h2></div></div>
+            {!currentDiscovery && <p role="status">Finding models for this lesson…</p>}
+            {currentDiscovery?.error && <p role="alert">{currentDiscovery.error}</p>}
             {suggestions.length ? <div className="asset-stack" data-testid="suggestions">{suggestions.map((item) => <AssetCard key={item.asset.asset_id} asset={item.asset} version={item.version} recommendation={item}
               selected={selected?.asset_id === item.asset.asset_id} onSelect={() => setSelectedId(item.asset.asset_id)} />)}</div> :
               emptySuggestions && <div className="empty-state" data-testid="suggestions-empty"><Cube /><h3>{emptySuggestions.heading}</h3>
                 {emptySuggestions.details.map((detail) => <p key={detail}>{detail}</p>)}</div>}
-            <button type="button" className="browse-button" onClick={() => { setShowAll((current) => !current); setLimit(12); }} aria-expanded={showAll} data-testid="browse-all">
-              <span>{showAll ? 'Hide full model list' : 'Load rest of the models'}</span><span aria-hidden="true">{showAll ? '−' : '+'}</span></button>
-            {showAll && <section className="all-models" aria-labelledby="all-models-heading"><div className="section-title"><h2 id="all-models-heading">All models <span className="count-badge">{filtered.length}</span></h2></div>
+            <button type="button" className="browse-button" onClick={() => { setShowAll((current) => !current); setLimit(12); }} disabled={!currentDiscovery?.result?.subject} aria-expanded={showAll} data-testid="browse-all">
+              <span>{showAll ? 'Hide remaining models' : 'Load rest of the models'}</span><span aria-hidden="true">{showAll ? '−' : '+'}</span></button>
+            {showAll && currentDiscovery?.result?.subject && <section className="all-models" aria-labelledby="all-models-heading"><div className="section-title"><h2 id="all-models-heading">{currentDiscovery.result.subject} models <span className="count-badge">{filtered.length}</span></h2></div>
               <div className="filter-controls"><label className="search-label"><span className="sr-only">Search models</span><input type="search" placeholder="Search name, concept or asset ID" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(12); }} data-testid="asset-search" /></label>
-                <div className="filter-row"><label><span className="sr-only">Subject</span><select value={subject} onChange={(event) => setSubject(event.target.value)} data-testid="subject-filter"><option value="">All subjects</option>{subjects.map((row) => <option key={row}>{row}</option>)}</select></label>
-                  <label><span className="sr-only">Model variant</span><select value={variant} onChange={(event) => setVariant(event.target.value)} data-testid="variant-filter"><option value="">All variants</option>{variants.map((row) => <option key={row} value={row}>{label(row)}</option>)}</select></label></div></div>
+                <label><span className="sr-only">Model variant</span><select value={variant} onChange={(event) => { setVariant(event.target.value); setLimit(12); }} data-testid="variant-filter"><option value="">All variants</option>{variants.map((row) => <option key={row} value={row}>{label(row)}</option>)}</select></label></div>
               <div className="asset-stack" data-testid="all-models">{filtered.slice(0, limit).map((asset) => <AssetCard key={asset.asset_id} asset={asset} version={candidateFor(asset)!}
                 selected={selected?.asset_id === asset.asset_id} onSelect={() => setSelectedId(asset.asset_id)} />)}</div>
-              {!filtered.length && <div className="small-empty">No models match these filters.</div>}
+              {!filtered.length && <div className="small-empty">{remaining?.length ? 'No models match these filters.' : 'No remaining eligible models for this subject in this workspace.'}</div>}
               {filtered.length > limit && <button type="button" className="secondary full" onClick={() => setLimit((value) => value + 12)}>Show 12 more</button>}
             </section>}
           </section>
           <section className="preview-panel" aria-labelledby="preview-heading">{selected && selectedVersion ? <>
-            <div className="preview-header"><div><div className="eyebrow">MODEL PREVIEW</div><h2 id="preview-heading">{selected.title}</h2><span className="asset-caption">{selected.asset_id} · {label(selectedVersion.variant)} version</span></div><span className={`pill ${isPublished(selected) ? 'good' : 'warm'}`}>{isPublished(selected) ? 'Published' : 'Draft'}</span></div>
-            <ModelViewer key={`${selected.asset_id}:${selectedVersion.path}`} asset={selected} version={selectedVersion} />
+            <div className="preview-header"><div><div className="eyebrow">MODEL PREVIEW</div><h2 id="preview-heading">{selected.title}</h2><span className="asset-caption">{selected.asset_id} · {label(selectedVersion.variant)} version</span></div><span className={`pill ${selected.publishable ? 'good' : 'warm'}`}>{selected.publishable ? 'Published' : 'Draft'}</span></div>
+            <ModelViewer key={`${contextQuery}:${selected.asset_id}:${selectedVersion.path}`} asset={selected} version={selectedVersion} deliveryQuery={contextQuery} />
             <div className="preview-details"><p>{selected.description || 'A curated description has not been added yet.'}</p><div className="concept-tags">{selected.concepts.slice(0, 6).map((concept) => <span key={concept}>{concept}</span>)}</div>
               {selected.educational_limitations && <div className="teaching-note"><strong>Teaching note</strong><p>{selected.educational_limitations}</p></div>}
               <div className="review-status-row"><span><i className="good-dot" />Technical validation passed</span><span>{reviewLabel(selectedVersion)}</span><span>Science: {label(selected.scientific_review)}</span><span>License: {label(selected.license_status)}</span></div>
               <details className="source-details"><summary>Source and attribution</summary><p>{selected.reported_source ? `Reported source: ${selected.reported_source}` : 'Source evidence pending.'}</p><p>{selected.creator ? `Creator: ${selected.creator}` : 'Creator not verified.'}</p><p>{selected.attribution || 'Approved attribution has not been recorded.'}</p></details>
             </div>
             <div className="preview-footer"><div><strong>{topic ? 'Use in this topic segment' : 'Choose a topic before adding'}</strong><span>{topic || 'A model selection should have a teaching context.'}</span></div>
-              <button type="button" className="primary" onClick={addToLesson} disabled={!topic || selectedAlready || lessonItems.length >= 100} data-testid="add-to-lesson">{selectedAlready ? 'Added ✓' : 'Add to lesson'}</button></div>
-          </> : <div className="preview-empty"><Cube /><h2 id="preview-heading">Make room for the right model</h2><p>Select a suggested model or browse the full library to preview it here.</p></div>}</section>
+              <button type="button" className="primary" onClick={addToLesson} disabled={!topic || !canInsert || selectedAlready || lessonItems.length >= 100} data-testid="add-to-lesson">{selectedAlready ? 'Added ✓' : 'Add to lesson'}</button></div>
+          </> : <div className="preview-empty"><Cube /><h2 id="preview-heading">Model preview</h2><p>Select a model from the active subject to preview it here.</p></div>}</section>
         </div>
         <section className="lesson-plan" aria-labelledby="lesson-plan-heading"><div className="lesson-plan-header"><div><span className="eyebrow">YOUR LESSON PLAN</span><h2 id="lesson-plan-heading">Selected models <span className="count-badge" data-testid="lesson-count">{lessonItems.length}</span></h2></div>
           <button type="button" className="primary" onClick={() => void exportLesson()} disabled={!lessonItems.length || exporting} data-testid="export-selection">{exporting ? 'Exporting…' : 'Export lesson selection'} <span aria-hidden="true">↗</span></button></div>
-          {lessonItems.length ? <ul className="lesson-items">{lessonItems.map((item, index) => <li key={`${item.asset_id}:${item.segment_id}:${item.topic_text}`}><span className="lesson-item-icon"><Cube /></span><div><strong>{data.assets.find((a) => a.asset_id === item.asset_id)?.title || item.asset_id}</strong><span>{item.topic_text}</span></div><button type="button" aria-label={`Remove ${item.asset_id} from lesson`} onClick={() => setLessonItems((previous) => previous.filter((_, i) => i !== index))}>×</button></li>)}</ul> : <p className="lesson-empty">Add models to build your selection. Each model stays linked to its topic segment.</p>}
+          {lessonItems.length ? <ul className="lesson-items">{lessonItems.map((item, index) => <li key={JSON.stringify([item.asset_id, item.segment_id, item.topic_text, item.subject])}><span className="lesson-item-icon"><Cube /></span><div><strong>{available.find((a) => a.asset_id === item.asset_id)?.title || item.asset_id}</strong><span>{item.topic_text}</span></div><button type="button" aria-label={`Remove ${item.asset_id} from lesson`} onClick={() => setLessonItems((previous) => previous.filter((_, i) => i !== index))}>×</button></li>)}</ul> : <p className="lesson-empty">Add models to build your selection. Each model stays linked to its topic segment.</p>}
           <p className="integration-note">Selections are saved in this browser. Export creates a version-specific JSON file for the AIRS lesson editor integration.</p>
         </section>
       </>}
-      {data && tab === 'review' && <ReviewWorkspace data={data} onSaved={refresh} notify={setNotice} />}
+      {reviewData && tab === 'review' && <ReviewWorkspace data={reviewData} onSaved={refresh} notify={setNotice} />}
       <footer className="workspace-footer"><span>AIRS · Human First. AI Next.</span><span>Curriculum coverage first. Asset volume second.</span></footer>
     </main>
   </div>;

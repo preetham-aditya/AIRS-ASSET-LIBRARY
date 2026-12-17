@@ -9,6 +9,12 @@ function jwtClaims(token) {
   catch { return {}; }
 }
 
+function requireSegment(segmentId) {
+  if (typeof segmentId !== 'string' || !segmentId.trim()) {
+    throw new Error('An exact AIRS segment ID from the authorized lesson is required');
+  }
+}
+
 export function createTeacherAssetClient({ url, publishableKey, accessToken, fetchImpl = fetch }) {
   if (typeof window !== 'undefined') throw new Error('Use this adapter on the server');
   const origin = new URL(url);
@@ -38,24 +44,30 @@ export function createTeacherAssetClient({ url, publishableKey, accessToken, fet
     return result;
   }
   return {
-    list({ query = '', tag = null, limit = 24, offset = 0 } = {}) {
+    list({ segmentId, query = '', tag = null, excludeAssetIds = [], limit = 24, offset = 0 } = {}) {
+      requireSegment(segmentId);
       if (typeof query !== 'string' || (tag !== null && typeof tag !== 'string') ||
+          !Array.isArray(excludeAssetIds) || excludeAssetIds.length > 100 ||
+          excludeAssetIds.some((id) => typeof id !== 'string') ||
           !Number.isInteger(limit) || !Number.isInteger(offset) || limit < 1 || limit > 100 || offset < 0) {
         throw new Error('Invalid catalog filter or pagination');
       }
-      return rpc('list_models', { p_query: query, p_tag: tag, p_limit: limit, p_offset: offset });
+      return rpc('list_lesson_models', { p_airs_segment_id: segmentId, p_query: query, p_tag: tag,
+        p_exclude_asset_ids: excludeAssetIds, p_limit: limit, p_offset: offset });
     },
     recommend(segmentId, limit = 12) {
-      if (typeof segmentId !== 'string' || !segmentId.trim() || !Number.isInteger(limit) || limit < 1 || limit > 100) {
-        throw new Error('An exact AIRS segment ID and a valid limit are required');
+      requireSegment(segmentId);
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        throw new Error('A valid recommendation limit is required');
       }
-      return rpc('recommend_models', { p_airs_segment_id: segmentId, p_limit: limit });
+      return rpc('recommend_lesson_models', { p_airs_segment_id: segmentId, p_limit: limit });
     },
-    async signedDelivery(assetId, expiresIn = 60) {
+    async signedDelivery(assetId, segmentId, expiresIn = 60) {
       if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(assetId) || !Number.isInteger(expiresIn) || expiresIn < 1 || expiresIn > 300) {
         throw new Error('Invalid asset ID or expiry (1–300 seconds)');
       }
-      const matches = await rpc('get_delivery', { p_asset_id: assetId });
+      requireSegment(segmentId);
+      const matches = await rpc('get_lesson_delivery', { p_airs_segment_id: segmentId, p_asset_id: assetId });
       if (matches.length !== 1) throw new Error('Model unavailable or not approved for this user');
       const delivery = matches[0];
       if (delivery.asset_id !== assetId || !/^[0-9a-f]{64}$/.test(delivery.sha256) ||

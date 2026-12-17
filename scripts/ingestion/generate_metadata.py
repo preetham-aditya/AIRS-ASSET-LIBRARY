@@ -268,6 +268,7 @@ def version_record(root, path, aid, variant, indexes, curated):
         if evidence_issue and evidence_issue != "legacy_report_unbound":
             status = "pending"
         record["technical_validation"] = {**v, "status": status, "evidence_verified": bool(verified),
+            "sha256": row.get("sha256"),
             "evidence_issue": evidence_issue, "validator_version": row.get("validator_version"),
             **{k: row.get(k) for k in ("errors", "warnings", "infos", "hints", "truncated", "issue_counts", "report")},
             "extension_validation_limited": any(x.get("code") == "UNSUPPORTED_EXTENSION" for x in row.get("issue_counts", []))}
@@ -318,11 +319,15 @@ def blocked(version):
 
 
 def select_candidate(seed, versions):
-    preferred = seed.get("delivery_candidate")
-    preferred = normalized(preferred.get("path")) if isinstance(preferred, dict) else None
-    if preferred:
+    selection = seed.get("delivery_candidate")
+    if selection is not None and not isinstance(selection, dict):
+        return {"path": None, "selection_reason": "malformed_curated_candidate"}
+    if isinstance(selection, dict) and selection.get("path") is not None:
+        preferred = normalized(selection["path"])
         match = next((x for x in versions if x["path"] == preferred), None)
-        if match and not blocked(match):
+        if (match and not blocked(match)
+                and (selection.get("sha256") is None or selection["sha256"] == match["sha256"])
+                and ("variant" not in selection or selection["variant"] == match["variant"])):
             return {"path": preferred, "selection_reason": "curated_candidate", "variant": match["variant"],
                     "sha256": match["sha256"], "bytes": match["bytes"]}
         return {"path": None, "selection_reason": "curated_candidate_missing_or_failed", "requested_path": preferred}

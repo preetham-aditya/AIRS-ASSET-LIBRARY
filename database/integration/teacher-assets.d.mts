@@ -13,7 +13,7 @@ export interface Recommendation {
 export function createTeacherAssetClient(options: {
   url: string; publishableKey: string; accessToken: string; fetchImpl?: typeof fetch;
 }): {
-  list(filters?: {query?: string; tag?: string | null; limit?: number; offset?: number}): Promise<CatalogAsset[]>;
+  list(filters: {segmentId: string; query?: string; tag?: string | null; excludeAssetIds?: string[]; limit?: number; offset?: number}): Promise<CatalogAsset[]>;
   recommend(segmentId: string, limit?: number): Promise<Recommendation[]>;
-  signedDelivery(assetId: string, expiresIn?: number): Promise<Delivery & {signedUrl: string; expiresIn: number}>;
+  signedDelivery(assetId: string, segmentId: string, expiresIn?: number): Promise<Delivery & {signedUrl: string; expiresIn: number}>;
 };

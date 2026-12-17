@@ -3,14 +3,12 @@ setlocal
 cd /d "%~dp0"
 where python >nul 2>nul
 if errorlevel 1 (
-  py -3 scripts\project.py ingest
+  py -3 scripts\project.py launch
 ) else (
-  python scripts\project.py ingest
+  python scripts\project.py launch
 )
 if errorlevel 1 (
-  echo Ingestion needs attention. Read reports\ingestion-summary.json and the output above.
+  echo Startup failed. Check the output above and reports\ingestion-summary.json.
   pause
   exit /b 1
 )
-echo Open the local URL shown below in your browser. Press Ctrl+C to stop.
-call npm.cmd run dev

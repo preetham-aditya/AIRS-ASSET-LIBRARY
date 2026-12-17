@@ -243,6 +243,8 @@ def main():
     parser.add_argument("--catalog")
     parser.add_argument("--qa")
     parser.add_argument("--force-validation", action="store_true")
+    parser.add_argument("--allow-asset-holds", action="store_true",
+                        help="Succeed when the generated catalog is usable and individual assets still need review")
     parser.add_argument("--repair", action="store_true", help="Create supported normal-repair candidates")
     parser.add_argument("--optimize", action="append", metavar="ASSET_ID", help="Request a conservative compression candidate for one selected asset")
     args = parser.parse_args()
@@ -255,7 +257,7 @@ def main():
         for problem in result["problems"]:
             print(f"ACTION: {problem}")
         print("Report: reports/ingestion-summary.json")
-        return 1 if result["problems"] else 0
+        return 1 if result["problems"] and not args.allow_asset_holds else 0
     except (OSError, ValueError, RuntimeError, TypeError, KeyError) as error:
         print(f"Ingestion stopped: {error}", file=sys.stderr)
         print("Existing models and curated choices were preserved. Correct the problem and run again.", file=sys.stderr)

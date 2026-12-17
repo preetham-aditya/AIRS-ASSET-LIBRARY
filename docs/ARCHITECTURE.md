@@ -52,19 +52,20 @@ Technical validation answers whether the glTF data meets the validator's support
 
 ```mermaid
 flowchart TD
-    A["Active topic segment"] --> B{"Approved mappings available?"}
+    A["Curriculum topic or explicit subject"] --> S["Resolve subject and explicit curriculum links"]
+    S --> B{"Eligible direct mappings?"}
     B -->|Yes| C["Rank primary then supporting models"]
     B -->|No| D["Show coverage gap"]
     C --> E["Preview, rotate and zoom"]
     D --> F["Load rest of the models"]
     C --> F
-    F --> G["Search and filter the catalog"]
+    F --> G["Search and filter remaining models in the active subject"]
     G --> E
     E --> H["Add the selected version to the lesson"]
     H --> I["Export version + checksum + topic context"]
 ```
 
-The local draft workspace also permits a transparent title/tag keyword search for an unrecognized topic. It does not pretend this is semantic retrieval, and it never overrides an explicitly empty curated segment. Published recommendations require reviewed segment mappings. Source and scientific pending assets remain visible only as development drafts, not as production-approved educational content.
+The local Draft workspace supports keyword search for custom topics after subject selection. The server scopes the candidate set to explicit links in that curriculum and subject and checks delivery eligibility. Browse filters and pagination operate on that scoped set. An explicit segment without eligible direct mappings retains its coverage gap and can still browse other mapped models in the subject. Published insertion requires an approved mapping to the exact lesson segment.
 
 ## Evidence and version identity
 

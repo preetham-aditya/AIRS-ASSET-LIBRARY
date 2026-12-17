@@ -4,7 +4,7 @@
 
 Check `git status`, start or continue a feature branch, and run relevant tests before committing. Use `python scripts/project.py check` for application/integration changes. This runs tests, types and a build; it does not upload assets or deploy anything.
 
-For model/metadata changes, run `python scripts/ingestion/ingest.py` and read `reports/ingestion-summary.json`. Generated reports and GLBs are excluded from ordinary Git history. Retain originals and their evidence in your approved asset backup/storage process.
+For model or metadata changes, run `python scripts/ingestion/ingest.py` and read `reports/ingestion-summary.json`. The strict ingestion command reports unresolved intake as an unsuccessful run. For interactive use, run `start.bat` or `python scripts/project.py launch`. The launcher starts after successful catalog generation even if individual assets are held, and stops on configuration, catalog, dependency or process failures. Generated reports and GLBs stay in the local asset backup.
 
 ## Authoritative inputs
 
@@ -22,13 +22,24 @@ Keep the acquisition manifest and its `downloads/` folder together. Use the exis
 
 ```powershell
 $batch = 'C:\ai-ready-school\asset-intake\BATCH-003'
-python scripts/ingestion/import_batch.py $batch --dry-run
-python scripts/ingestion/import_batch.py $batch
-python scripts/ingestion/ingest.py
-python scripts/project.py check
+$evidence = 'metadata/source-evidence/BATCH-003/source-evidence-index.json'
+python scripts/ingestion/import_batch.py $batch --source-observations $evidence --dry-run
 ```
 
-The importer also accepts an explicit manifest path. It emits JSON and exits with code 2 when unresolved items remain after eligible records are processed. Review unmatched files, missing metadata, ambiguities and duplicates before curating mappings. An interrupted copy can be retried with the same manifest and source observations. If a crash leaves a `.import.lock` beside the curated catalog, remove that lock only after confirming no importer is running. Publication requires the existing separate review and approval workflow.
+The importer normalizes matching in memory against evidence keyed by an exact listing URL. An exact publisher SHA-256 can fill a missing manifest checksum when publisher and captured local evidence agree. Keep the original manifest, evidence and download bytes together. The importer accepts either an intake directory or an explicit manifest path. Review the dry-run report before running the same command without `--dry-run` to apply it.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Clean result. An apply can report `registered`, `already_registered` or a recorded `deferred` candidate. A dry run can also report `would_register`. |
+| `1` | Fatal invocation, initialization or execution error. The run cannot supply a complete report. |
+| `2` | Intake needs reconciliation. Check missing or ambiguous matches, exact duplicates, invalid or unmatched GLBs, and unexpected files such as sidecars. |
+| `3` | Failed apply or integrity conflict. Check failed copies, prior registration or existing original conflicts, unsafe destinations, duplicate catalog IDs, and catalog persistence errors. A dry run can also detect integrity conflicts. |
+
+Exit `3` takes precedence over `2` when the same report contains both kinds of issue. The JSON on stdout retains its per-candidate `records` and separate `unexpected_files`, `invalid_files` and `unmatched_files` fields. It adds `status_counts`, `catalog_persistence_error`, `outcome` and `exit_code`. A partial apply reports completed registrations alongside failures. A failed catalog write records the error and marks registrations that could not proceed as `not_applied`. A fatal run or an early catalog integrity failure can stop before producing JSON. Retry an interrupted copy with the same manifest and observations to reuse any reserved IDs. If a crash leaves a `.import.lock` beside the curated catalog, remove it only after confirming no importer is running.
+
+Automated acquisition must capture the current invocation's stdout and exit code together. Require a valid, fresh apply report for the requested batch with `dry_run: false`. Reject missing, malformed or stale reports and stop on any exit other than `0` or `2`. Require every required asset to be `registered` or `already_registered`, with no invalid or unmatched GLBs, failed copies, registration conflicts or catalog persistence failures. Advance past deferrals, duplicates or sidecars only when the acquisition workflow explicitly permits them. Exit `2` alone grants no permission to advance. Keep the original intake files for reconciliation. Finally, run strict `python scripts/ingestion/ingest.py` and verify the generated catalog's integrity before using it downstream.
+
+Run `npm.cmd run report:coverage --prefix apps/web` to regenerate the local JSON coverage report for every configured topic. It reports direct recommendations and remaining subject inventory independently for both workspace modes.
 
 | Result | Meaning | Next action |
 | --- | --- | --- |

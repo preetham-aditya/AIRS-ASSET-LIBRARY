@@ -39,8 +39,12 @@ async function main() {
       await delay(100);
     }
     if (!ready) throw new Error('Server did not become ready: ' + logs);
-    const snapshot = await (await fetch(base + '/api/library')).json();
+    const snapshot = await (await fetch(base + '/api/library?view=review')).json();
+    const contextIndex = await (await fetch(base + '/api/library')).json();
+    assert.equal(contextIndex.assets, undefined);
+    assert(contextIndex.segments.every(row => row.asset_mappings.length === 0));
     const eligible = snapshot.assets.filter(asset => asset.versions.some(v => v.path === asset.delivery_candidate?.path &&
+      v.sha256 === asset.delivery_candidate.sha256 && v.variant === asset.delivery_candidate.variant &&
       v.technical_validation.status === 'passed' && v.technical_validation.evidence_verified === true &&
       v.file_state === 'current' && !v.inspection_errors.length && !v.external_resource_uris.length &&
       !['rejected', 'fail', 'failed'].includes(v.browser_qa.visual_verdict)));
@@ -48,6 +52,16 @@ async function main() {
     const segment = snapshot.segments.find(s => s.asset_mappings.some(m => eligible.some(a => a.asset_id === m.asset_id)));
     assert(segment, 'At least one draft mapped topic is needed for this browser test');
     const segmentId = segment.airs_segment_id || segment.draft_segment_id;
+    const contextFor = row => row.context || snapshot.context;
+    const expectedInventory = row => {
+      const { curriculum, subject } = contextFor(row);
+      const mapped = new Set(snapshot.segments.filter(other => {
+        const context = contextFor(other);
+        return context.curriculum === curriculum && context.subject === subject;
+      }).flatMap(other => other.asset_mappings.map(link => link.asset_id)));
+      const direct = new Set(row.asset_mappings.map(link => link.asset_id));
+      return eligible.filter(asset => mapped.has(asset.asset_id) && !direct.has(asset.asset_id));
+    };
     let launch = { headless: true };
     // The optional package is a CI-only runtime choice, not an application dependency.
     if (process.env.AIRS_QA_CHROMIUM_PACKAGE) {
@@ -69,6 +83,7 @@ async function main() {
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.getByTestId('context-select').selectOption(segmentId);
     const expected = segment.asset_mappings.filter(m => eligible.some(a => a.asset_id === m.asset_id));
+    await page.getByTestId('suggestions').waitFor();
     assert.equal(await page.getByTestId('suggestions').locator('[data-testid^="asset-card-"]').count(), expected.length);
     const first = await page.getByTestId('suggestions').locator('[data-testid^="asset-card-"]').first().getAttribute('data-testid');
     assert(expected.some(m => m.relevance === 'primary' && first === `asset-card-${m.asset_id}`));
@@ -100,6 +115,7 @@ async function main() {
       row.asset_mappings.some(mapping => eligible.some(asset => asset.asset_id === mapping.asset_id)));
     if (otherContext) {
       await page.getByTestId('context-select').selectOption(otherContext.airs_segment_id || otherContext.draft_segment_id);
+      await page.getByTestId('suggestions').waitFor();
       assert.match(await page.locator('.context-heading p').innerText(), new RegExp(`Grade ${otherContext.context.grade}`));
       const contextIds = otherContext.asset_mappings.filter(mapping => eligible.some(asset => asset.asset_id === mapping.asset_id))
         .map(mapping => `asset-card-${mapping.asset_id}`).sort();
@@ -108,30 +124,68 @@ async function main() {
       assert.deepEqual(shownIds, contextIds);
       pass('Changing curriculum context shows only eligible models mapped to the active segment');
     }
+    const browseContext = snapshot.segments.reduce((best, row) =>
+      expectedInventory(row).length > expectedInventory(best).length ? row : best, segment);
+    await page.getByTestId('context-select').selectOption(browseContext.airs_segment_id || browseContext.draft_segment_id);
+    const scoped = expectedInventory(browseContext);
+    assert(scoped.length, 'At least one remaining subject model is needed for this browser test');
     await page.getByTestId('browse-all').click();
     const cards = page.getByTestId('all-models').locator('[data-testid^="asset-card-"]');
     const more = page.getByRole('button', { name: 'Show 12 more', exact: true });
-    assert.equal(await cards.count(), Math.min(12, eligible.length));
-    for (let count = 12; count < eligible.length; count += 12) await more.click();
+    assert.equal(await cards.count(), Math.min(12, scoped.length));
+    for (let count = 12; count < scoped.length; count += 12) await more.click();
     const allIds = await cards.evaluateAll(rows => rows.map(row => row.dataset.testid).sort());
-    assert.deepEqual(allIds, eligible.map(asset => `asset-card-${asset.asset_id}`).sort());
-    const subject = eligible.find(asset => asset.subject)?.subject;
-    if (subject) {
-      await page.getByTestId('subject-filter').selectOption(subject);
-      assert.equal(await cards.count(), eligible.filter(asset => asset.subject === subject).length);
-      await page.getByTestId('subject-filter').selectOption('');
-    }
-    const variant = initialVersion.variant;
+    assert.deepEqual(allIds, scoped.map(asset => `asset-card-${asset.asset_id}`).sort());
+    const searchAsset = scoped.at(-1);
+    const variant = searchAsset.delivery_candidate.variant;
     await page.getByTestId('variant-filter').selectOption(variant);
-    assert.equal(await cards.count(), eligible.filter(asset =>
-      asset.versions.find(version => version.path === asset.delivery_candidate.path)?.variant === variant).length);
+    assert.equal(await cards.count(), Math.min(12, scoped.filter(asset => asset.delivery_candidate.variant === variant).length));
     await page.getByTestId('variant-filter').selectOption('');
-    const searchAsset = eligible.at(-1);
+    const unrelated = eligible.find(asset => !scoped.includes(asset) &&
+      !browseContext.asset_mappings.some(link => link.asset_id === asset.asset_id));
+    assert(unrelated, 'A different subject is needed for the search isolation test');
+    await page.getByTestId('asset-search').fill(unrelated.asset_id);
+    assert.equal(await cards.count(), 0);
     await page.getByTestId('asset-search').fill(searchAsset.asset_id);
     assert.equal(await page.getByTestId('all-models').locator('[data-testid^="asset-card-"]').count(), 1);
     await page.getByTestId('all-models').getByTestId(`asset-card-${searchAsset.asset_id}`).click();
     await waitForModel(searchAsset.versions.find(v => v.path === searchAsset.delivery_candidate.path));
-    pass('Full-library pagination, subject and variant filters, and exact asset search');
+    pass('Subject-scoped remaining models exclude direct matches and preserve scope through pagination, variant and search');
+    await page.getByTestId('context-select').selectOption('');
+    await page.getByTestId('suggestions-empty').filter({ hasText: 'Choose a valid subject' }).waitFor();
+    assert.equal(await page.getByTestId('browse-all').isDisabled(), true);
+    assert.equal(await page.getByTestId('model-status').count(), 0);
+    const subject = contextFor(browseContext).subject;
+    await page.getByTestId('active-subject').selectOption(subject);
+    await page.getByTestId('topic-input').fill(unrelated.title);
+    await page.getByTestId('browse-all').click();
+    assert.equal(await page.getByTestId('suggestions').getByTestId(`asset-card-${unrelated.asset_id}`).count(), 0);
+    assert.equal(await page.getByTestId('all-models').getByTestId(`asset-card-${unrelated.asset_id}`).count(), 0);
+    assert.equal(await page.getByTestId('asset-search').inputValue(), '');
+    pass('Custom subject selection clears previous search and preview and prevents keyword leakage');
+    const differentContext = snapshot.segments.find(row => contextFor(row).subject !== subject &&
+      !row.asset_mappings.some(link => link.asset_id === searchAsset.asset_id) &&
+      !expectedInventory(row).includes(searchAsset));
+    assert(differentContext, 'A subject without the previous preview asset is needed for the stale-response test');
+    let respond;
+    let requested;
+    const started = new Promise(resolve => { requested = resolve; });
+    const delayed = new Promise(resolve => { respond = resolve; });
+    const intercept = async route => {
+      requested();
+      await delayed;
+      await route.fulfill({ json: { subject, suggestions: [{ asset: searchAsset }], remaining: [] } }).catch(() => {});
+    };
+    const oldRequest = url => url.pathname === '/api/library' && url.searchParams.get('topic_text') === 'delayed topic';
+    await page.route(oldRequest, intercept);
+    await page.getByTestId('topic-input').fill('delayed topic');
+    await started;
+    await page.getByTestId('context-select').selectOption(differentContext.airs_segment_id || differentContext.draft_segment_id);
+    await page.getByTestId('browse-all').click();
+    respond();
+    await page.unroute(oldRequest, intercept);
+    assert.equal(await page.getByTestId('all-models').getByTestId(`asset-card-${searchAsset.asset_id}`).count(), 0);
+    pass('A stale request from the previous subject cannot restore a previous preview or inventory');
     const gap = snapshot.segments.find(s => s.asset_mappings.length === 0);
     if (gap) {
       await page.getByTestId('context-select').selectOption(gap.airs_segment_id || gap.draft_segment_id);
@@ -141,6 +195,7 @@ async function main() {
     }
     await page.getByTestId('library-mode').selectOption('published');
     await page.getByTestId('suggestions-empty').waitFor();
+    if (await page.getByTestId('browse-all').getAttribute('aria-expanded') === 'true') await page.getByTestId('browse-all').click();
     await page.getByTestId('browse-all').click();
     assert.equal(await page.getByTestId('all-models').locator(`[data-testid="asset-card-${searchAsset.asset_id}"]`).count(), 0);
     pass('Unapproved models excluded from the published view');
@@ -196,7 +251,8 @@ async function main() {
     }
     const crossSite = await fetch(base + '/api/reviews', { method: 'POST', headers: { origin: 'https://outside.invalid', 'content-type': 'application/json' }, body: '{}' });
     assert.equal(crossSite.status, 403);
-    const badModel = await fetch(base + '/api/model?' + new URLSearchParams({ asset_id: initialId, path: '../README.md', sha256: '0'.repeat(64) }));
+    const badModel = await fetch(base + '/api/model?' + new URLSearchParams({ mode: 'draft', segment_id: segmentId,
+      asset_id: initialId, path: '../README.md', sha256: '0'.repeat(64) }));
     assert.equal(badModel.status, 404);
     pass('Live API rejects cross-origin mutation and unknown model paths');
     await page.getByTestId('library-tab').click();
@@ -205,6 +261,20 @@ async function main() {
     assert(mobile.document <= mobile.viewport + 1, `Mobile page overflows: ${JSON.stringify(mobile)}`);
     assert.equal(report.console_errors.length, 0, report.console_errors.join('\n'));
     pass('Mobile layout fits viewport and no uncaught browser errors');
+    const catalogFile = path.join(fixture, config.generated_catalog);
+    const generated = await fs.readFile(catalogFile, 'utf8');
+    const tampered = JSON.parse(generated);
+    tampered.assets.find(asset => asset.asset_id === initialId).delivery_candidate.sha256 = '0'.repeat(64);
+    await fs.writeFile(catalogFile, JSON.stringify(tampered));
+    try {
+      const request = await fetch(base + '/api/selections', { method: 'POST',
+        headers: { origin: base, 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'draft', items: [{ asset_id: initialId, path: initialVersion.path,
+          sha256: initialVersion.sha256, segment_id: segmentId }] }) });
+      assert.equal(request.status, 409);
+      assert.match((await request.json()).error, /checksum/);
+    } finally { await fs.writeFile(catalogFile, generated); }
+    pass('Live Draft export rejects a mismatched selected-pointer checksum');
     report.status = 'passed';
     if (process.env.AIRS_QA_SCREENSHOT) {
       await page.setViewportSize({ width: 1440, height: 1000 });

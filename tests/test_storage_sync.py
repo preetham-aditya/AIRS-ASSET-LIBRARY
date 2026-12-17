@@ -35,7 +35,8 @@ class StorageTests(unittest.TestCase):
             (self.root / path).write_bytes(data)
             version = {"path": path, "variant": "raw", "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
             self.assets.append({"asset_id": aid, "title": aid, "publishable": False, "status": "draft_pending_approval",
-                                "delivery_candidate": {"path": path}, "versions": [version]})
+                                "delivery_candidate": {key: version[key] for key in ("path", "variant", "sha256")},
+                                "versions": [version]})
         (self.root / "airs.config.json").write_text(json.dumps({
             "generated_catalog": "metadata/anything.json", "curriculum_mappings": "metadata/mappings.json"}))
         (self.root / "metadata/mappings.json").write_text(json.dumps({"segments": [{
@@ -74,6 +75,12 @@ class StorageTests(unittest.TestCase):
         self.assets[0]["versions"][0]["curated_review"] = {"visual_review": "rejected"}
         self.save()
         self.assertEqual([a["asset_id"] for a in self.manifest()["assets"]], ["ANY-002"])
+
+    def test_selected_checksum_mismatch_stops_staging(self):
+        self.assets[0]["delivery_candidate"]["sha256"] = "0" * 64
+        self.save()
+        with self.assertRaisesRegex(ValueError, "selected version checksum"):
+            self.manifest()
 
     def test_all_versions_requires_explicit_staging_and_still_omits_rejected_variant(self):
         with self.assertRaisesRegex(ValueError, "explicit"):

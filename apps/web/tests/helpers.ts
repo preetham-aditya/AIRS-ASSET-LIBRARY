@@ -25,7 +25,7 @@ export function glb(extra: Record<string, unknown> = {}): Buffer {
 export function version(file = 'assets/raw/TEST-X/Crystal.glb', variant = 'raw', buffer = glb()): AssetVersion {
   return { path: file, variant, bytes: buffer.length, sha256: sha(buffer), mesh_count: 1,
     node_count: 1, estimated_triangles: 1, required_extensions: [], external_resource_uris: [], inspection_errors: [],
-    technical_validation: { status: 'passed', identity_check: 'sha256', evidence_verified: true, errors: 0, warnings: 0, truncated: false },
+    technical_validation: { status: 'passed', identity_check: 'sha256', sha256: sha(buffer), evidence_verified: true, errors: 0, warnings: 0, truncated: false },
     browser_qa: { visual_verdict: 'pending' }, file_state: 'current' };
 }
 
@@ -35,7 +35,8 @@ export function asset(id = 'TEST-X', title = 'Crystal prism'): Asset {
     tags: ['optics'], educational_limitations: '', subject: 'Physics', curriculum: '', grade: '', chapter: '',
     source_url: null, creator: null, license_url: null, reported_source: null, reported_license: null, attribution: null,
     license_status: 'pending_verification', scientific_review: 'pending', commercial_use_approved: false,
-    publishable: false, status: 'draft_pending_approval', versions: [raw], delivery_candidate: { path: raw.path }, metadata_issues: [] };
+    publishable: false, status: 'draft_pending_approval', versions: [raw],
+    delivery_candidate: { path: raw.path, variant: raw.variant, sha256: raw.sha256 }, metadata_issues: [] };
 }
 
 export async function fixture(options: { processed?: boolean; external?: boolean } = {}) {
@@ -44,6 +45,7 @@ export async function fixture(options: { processed?: boolean; external?: boolean
   const row = asset();
   row.versions[0] = version(row.versions[0].path, 'raw', rawBytes);
   const raw = row.versions[0];
+  row.delivery_candidate = { path: raw.path, variant: raw.variant, sha256: raw.sha256 };
   const processedBytes = glb({ extras: { testProcessedVariant: true } });
   const processed = version('assets/processed/TEST-X/Crystal.optimized.glb', 'optimized', processedBytes);
   if (options.processed) row.versions.push(processed);
@@ -57,7 +59,7 @@ export async function fixture(options: { processed?: boolean; external?: boolean
     generated_catalog: 'metadata/generated.json', curriculum_mappings: 'metadata/mappings.json', browser_qa_report: 'reports/reviews.json' });
   await write(root, 'metadata/curated.json', { subject: 'Physics', grade: 7, curriculum: 'Example curriculum', chapter: 'Light', assets: [{ asset_id: row.asset_id }] });
   await write(root, 'metadata/generated.json', { assets: [row], generated_at: '2026-12-15T06:00:00Z' });
-  await write(root, 'metadata/mappings.json', { segments: [{ draft_segment_id: 'test-refraction', airs_segment_id: null,
+  await write(root, 'metadata/mappings.json', { subject: 'Physics', curriculum: 'Example curriculum', segments: [{ draft_segment_id: 'test-refraction', airs_segment_id: null,
     title: 'Refraction through a prism', review_status: 'pending', asset_mappings: [{ asset_id: row.asset_id, relevance: 'primary', rationale: 'Direct prism model.' }] }] });
   return { root, raw, processed, row, rawBytes, processedBytes, cleanup: () => fs.rm(root, { recursive: true, force: true }) };
 }
