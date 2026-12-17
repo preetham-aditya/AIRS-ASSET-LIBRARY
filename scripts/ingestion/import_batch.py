@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 import json
 import os
@@ -15,6 +15,10 @@ import unicodedata
 from urllib.parse import unquote, urlsplit, urlunsplit
 
 from ingest import SOURCE_ROOT, audit_tool, metadata_tool, settings
+
+
+class CatalogIntegrityError(ValueError):
+    """An existing catalog conflict prevents reconciliation."""
 
 
 def tokens(value):
@@ -192,7 +196,7 @@ def reconcile(root, catalog_path, manifest, observations, dry_run):
     for row in catalog["assets"]:
         aid = row["asset_id"].casefold()
         if aid in curated:
-            raise ValueError(f"Duplicate catalog asset ID: {row['asset_id']}")
+            raise CatalogIntegrityError(f"Duplicate catalog asset ID: {row['asset_id']}")
         curated[aid] = row
     existing, _ = metadata_tool.discover(root)
     reserved = set(curated) | {aid.casefold() for aid in existing}
@@ -288,23 +292,42 @@ def reconcile(root, catalog_path, manifest, observations, dry_run):
                    status="already_registered" if known and destination.is_file()
                    else ("would_register" if dry_run else "reserved"))
         pending.append((row, destination))
+    catalog_persistence_error = None
     if not dry_run:
         # Reserve IDs atomically before copying. A retry fills any missing original for the same ID.
         if len(catalog["assets"]) != len(curated):
-            audit_tool.write_atomic(catalog_path, catalog)
+            try:
+                audit_tool.write_atomic(catalog_path, catalog)
+            except (OSError, ValueError, TypeError) as error:
+                catalog_persistence_error = str(error)
         for row, destination in pending:
+            if catalog_persistence_error is not None:
+                if row["status"] == "reserved":
+                    row["status"] = "not_applied"
+                continue
             try:
                 copy_original(downloads / row["file"], destination, row["sha256"])
                 if row["status"] == "reserved":
                     row["status"] = "registered"
             except (OSError, ValueError) as error:
                 row.update(status="copy_failed", error=str(error))
+    unmatched = sorted(set(models) - set(owners))
+    status_counts = dict(Counter(row["status"] for row in rows))
+    if catalog_persistence_error is not None or status_counts.keys() & {
+            "conflicting_prior_registration", "conflicting_existing_original", "unsafe_destination", "copy_failed"}:
+        outcome, exit_code = "apply_failed", 3
+    elif invalid or unmatched or other_files or status_counts.keys() & {
+            "missing_metadata", "no_confident_match", "ambiguous_match", "exact_duplicate"}:
+        outcome, exit_code = "intake_warnings", 2
+    else:
+        outcome, exit_code = "ok", 0
     return {"schema_version": 1, "batch": batch, "dry_run": dry_run, "target_count": target_count,
             "manifest_records": len(records),
             "downloaded_glbs": len(models) + sum(Path(name).suffix.lower() == ".glb" for name in invalid),
             "matched_records": sum("file" in row for row in rows),
-            "unmatched_files": sorted(set(models) - set(owners)), "unexpected_files": other_files,
-            "invalid_files": invalid, "records": rows}
+            "unmatched_files": unmatched, "unexpected_files": other_files, "invalid_files": invalid,
+            "records": rows, "status_counts": status_counts, "catalog_persistence_error": catalog_persistence_error,
+            "outcome": outcome, "exit_code": exit_code}
 
 
 def run(root, batch, *, dry_run=False, source_observations=None):
@@ -329,24 +352,28 @@ def run(root, batch, *, dry_run=False, source_observations=None):
         return reconcile(root, catalog, manifest, observations, False)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="Exit codes: 0 clean, 1 fatal, 2 intake warnings, 3 apply or integrity failure.")
     parser.add_argument("batch", type=Path, help="Acquisition manifest or directory containing it and downloads/")
     parser.add_argument("--root", type=Path, default=SOURCE_ROOT)
     parser.add_argument("--dry-run", action="store_true", help="Plan registration without writing files")
     parser.add_argument("--source-observations", type=Path,
                         help="Override the batch source-evidence/source-evidence-index.json observations")
-    args = parser.parse_args()
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as error:
+        return 1 if error.code else 0
     try:
         result = run(args.root, args.batch, dry_run=args.dry_run, source_observations=args.source_observations)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except CatalogIntegrityError as error:
+        print(f"Batch import stopped: {error}", file=sys.stderr)
+        return 3
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
         print(f"Batch import stopped: {error}", file=sys.stderr)
         return 1
     print(json.dumps(result, indent=2, ensure_ascii=True))
-    return 2 if any(row["status"] in {"missing_metadata", "no_confident_match", "ambiguous_match",
-                                    "conflicting_prior_registration", "conflicting_existing_original",
-                                    "unsafe_destination", "copy_failed"}
-                    for row in result["records"]) or result["invalid_files"] or result["unmatched_files"] or result["unexpected_files"] else 0
+    return result["exit_code"]
 
 
 if __name__ == "__main__":
